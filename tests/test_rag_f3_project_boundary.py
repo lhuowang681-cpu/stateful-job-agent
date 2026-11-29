@@ -124,7 +124,7 @@ def test_guarded_model_result_and_source_boundary_survive_learning_and_fixed_pra
 def test_missing_model_items_cannot_be_repaired_by_boundary_guard(env):
     ws,c,_,fixture=env;p=project(ws,{'reader.py':SOURCE});view=start(env,p,'read_value 实际录用率多少？','llm');fixture.omit=True
     result=answer(env,view,'录用率提高50%。')
-    assert result['status']=='failed' and result['revision']==0 and fixture.calls==1
+    assert result['status']=='failed' and result['revision']==0 and fixture.calls==3
     assert result['error_code']=='interview_incomplete_semantic_review' and not result['model_inflight']
     assert c.post('/api/v2/interviews/'+view['session_id']+'/learning-observations',headers=A).status_code==409
 

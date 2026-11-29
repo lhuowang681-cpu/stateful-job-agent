@@ -64,7 +64,7 @@ def no_observations(ws,sid):
 
 @pytest.mark.parametrize('variant',['omitted','empty','partial','duplicate','unknown_id','extra',
                                   'quote_not_in_answer','correct_without_quote','correct_but_declared_missing'])
-def test_invalid_online_assessment_cannot_commit_or_create_learning_and_is_not_replayed(env,variant):
+def test_invalid_online_assessment_cannot_commit_or_create_learning_after_bounded_repair(env,variant):
     ws,v=env;provider=AssessmentProvider(variant)
     with TestClient(create_resume_app(ws,resolve_identity={'a':'alice'}.get,interview_engine=InterviewEngine(provider),task_worker_enabled=False)) as c:
         initial=start(c,v);sid=initial['session_id'];url='/api/v2/interviews/'+sid;payload=answer(initial);payload['answer']=UNKNOWN
@@ -76,14 +76,15 @@ def test_invalid_online_assessment_cannot_commit_or_create_learning_and_is_not_r
         assert 'semantic_review' in view['error_code']
         assert state['turns']==[] and state['pending']['evaluation'] is None
         assert state['execution']['events'][-1]['code']==view['error_code']
-        assert not state['model_inflight'] and provider.calls==1
+        expected_calls=3 if variant in ('omitted','empty','partial') else 1
+        assert not state['model_inflight'] and provider.calls==expected_calls
         assert c.post(url+'/learning-observations',headers=A).status_code==409
         assert c.post(url+'/finish',headers=A,json={'expected_revision':0}).status_code==409
         no_observations(ws,sid)
         assert c.post(url+'/answers',headers=A,json=payload).json()['revision']==0
         assert c.post(url+'/resume',headers=A,json={'allow_external_processing':True}).status_code==409
         assert c.post(url+'/answers',headers=A,json={**payload,'request_key':'new-answer-key'}).status_code==409
-        assert provider.calls==1
+        assert provider.calls==expected_calls
 
 
 def test_complete_legal_online_assessment_commits_and_produces_only_source_bound_observations(env):

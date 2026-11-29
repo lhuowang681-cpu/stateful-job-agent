@@ -9,6 +9,7 @@ from job_agent.resume_workspace.evidence_pack import EvidencePack
 from job_agent.resume_workspace.project_evidence import ProjectEvidenceBoundary
 from job_agent.resume_workspace.execution_state import SharedRunState
 
+EVALUATOR_MAX_ATTEMPTS = 3
 
 class InterviewStart(StrictModel):
     request_key: str = Field(pattern=r'^[a-zA-Z0-9_-]{8,80}$')
@@ -145,6 +146,9 @@ class PendingAnswer(StrictModel):
     answer: str
     evaluation: Evaluation | None = None
     decision: InterviewDecision | None = None
+    evaluator_attempts: int = Field(default=0,ge=0)
+    evaluator_retry_reason: str | None = None
+    evaluator_missing_ids: list[str] = Field(default_factory=list)
 
 
 class InterviewState(StrictModel):

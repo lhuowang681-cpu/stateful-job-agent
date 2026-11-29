@@ -17,7 +17,7 @@ from job_agent.llm.harness import LLMHarness, NodePolicy,LLMInvocationError
 from job_agent.llm.provider import TraceContext
 from job_agent.llm.skill_registry import SkillSpec
 from job_agent.resume_workspace.collaboration_contracts import CollaborationError
-from job_agent.resume_workspace.interview_contracts import Topic, Question, Evaluation, InterviewDecision, InterviewTurn,PointAssessment
+from job_agent.resume_workspace.interview_contracts import Topic, Question, Evaluation, InterviewDecision, InterviewTurn,PointAssessment,EVALUATOR_MAX_ATTEMPTS
 from job_agent.resume_workspace.execution_state import SharedRunState,RoleFeedback,state_hash,sync_interview,completed_role_failure
 
 
@@ -119,12 +119,15 @@ class InterviewEngine:
     def __init__(self,provider=None):self.provider=provider
 
     def _invoke(self,role,s,payload,schema,save):
+        if s.mode=='llm' and (self.provider is None or s.model!=getattr(self.provider,'model','unknown') or s.provider!=getattr(self.provider,'provider_name','unknown')):
+            raise CollaborationError('interview_model_changed')
         shared=sync_interview(s)
         payload={**payload,'shared_execution':shared.role_context()}
         counter=role+'_calls'
-        if getattr(s.usage,counter)>=s.max_turns:raise CollaborationError('interview_role_budget_exceeded')
-        setattr(s.usage,counter,getattr(s.usage,counter)+1)
+        limit=s.max_turns*(EVALUATOR_MAX_ATTEMPTS if role=='evaluator' and s.mode=='llm' else 1)
+        if getattr(s.usage,counter)>=limit:raise CollaborationError('interview_role_budget_exceeded')
         if s.mode=='local_demo':
+            setattr(s.usage,counter,getattr(s.usage,counter)+1)
             shared.record(role,'started',input_value=payload)
             if role=='evaluator':result=local_evaluate(s)
             else:
@@ -135,7 +138,8 @@ class InterviewEngine:
         if len(encoded)>30_000:
             shared.context_incomplete=True;shared.recovery='context_incomplete'
             raise CollaborationError('interview_input_too_large')
-        if s.usage.provider_calls>=s.max_turns*2:raise CollaborationError('interview_call_budget_exceeded')
+        if s.usage.provider_calls>=s.max_turns*(EVALUATOR_MAX_ATTEMPTS+1):raise CollaborationError('interview_call_budget_exceeded')
+        setattr(s.usage,counter,getattr(s.usage,counter)+1)
         s.usage.provider_calls+=1;s.model_inflight=True
         shared.record(role,'started',input_value=payload);save()
         instructions=('Evaluate answer against supplied point IDs. Return a disjoint complete covered/missing partition. '
@@ -158,6 +162,9 @@ class InterviewEngine:
                     prompt_version='rag-project-source-2' if s.current.evidence_boundary else 's4-interview-1'))
         except Exception as exc:
             completed=completed_role_failure(exc)
+            # A failed dispatch has no reliable token totals in this path.
+            # Do not present earlier attempts' tokens as a complete session total.
+            s.usage.input_tokens=None;s.usage.output_tokens=None
             s.model_inflight=not completed
             shared.recovery='none' if completed else 'uncertain_dispatch'
             if getattr(exc,'error_code',None)=='input_token_budget':shared.context_incomplete=True;shared.recovery='context_incomplete'
@@ -197,30 +204,63 @@ class InterviewEngine:
                 if used+len(fact.text)>8000:omitted.append(key);continue
                 selected.append(fact.text);used+=len(fact.text)
             s.execution.context_incomplete=bool(omitted)
-            e=self._invoke('evaluator',s,{'question':s.current.prompt,'rubric':topic.points,'answer':s.pending.answer,'jd':s.jd_text,
+            payload={'question':s.current.prompt,'rubric':topic.points,'answer':s.pending.answer,'jd':s.jd_text,
                 'self_attested_experience':selected,'omitted_fact_paths':omitted,
-                'context_boundary':'Whole facts only; omitted material does not establish absence.'},Evaluation,save)
-            budget() # Completed late results cannot authorize another role/action.
+                'context_boundary':'Whole facts only; omitted material does not establish absence.'}
+            binding=lambda:state_hash([s.status,s.revision,s.current.model_dump(mode='json'),s.pending.request_key,s.pending.answer,
+                s.plan[s.topic_index].model_dump(mode='json'),
+                s.version_id,s.version_hash,s.jd_text,s.mode,s.provider,s.model,s.execution.source_identity])
+            original_binding=binding()
             def reject_evaluation(code):
                 s.execution.record('evaluator','stopped',output_value=e,code=code)
                 raise CollaborationError(code)
-            ids=e.covered_ids+e.missing_ids
-            if len(ids)!=len(set(ids)) or set(ids)!=set(topic.points):reject_evaluation('interview_invalid_evaluation_ids')
-            assessments=e.point_assessments
-            # Completeness is an LLM obligation even when the field was omitted
-            # or defaulted to []. Never gate this check on list truthiness.
-            if s.mode=='llm' and not e.has_complete_assessments(topic.points):
-                reject_evaluation('interview_incomplete_semantic_review')
-            if assessments:
+            while True:
+                budget()
+                if binding()!=original_binding:raise CollaborationError('interview_question_changed')
+                if s.mode=='llm':
+                    if s.pending.evaluator_attempts>=EVALUATOR_MAX_ATTEMPTS:
+                        raise CollaborationError(s.pending.evaluator_retry_reason or 'interview_evaluator_attempts_exhausted')
+                    s.pending.evaluator_attempts+=1
+                attempt=s.pending.evaluator_attempts
+                inputs=dict(payload)
+                if s.pending.evaluator_retry_reason:
+                    inputs['evaluation_repair']={'reason':s.pending.evaluator_retry_reason,
+                        'missing_rubric_ids':s.pending.evaluator_missing_ids,'required_rubric_ids':list(topic.points),
+                        'instruction':'Regenerate the ENTIRE Evaluation from the original question, answer and rubric. '
+                        'Cover every required ID exactly once in point_assessments and in the covered/missing partition. '
+                        'Previous judgments are not facts or grading standards. Do not invent answer evidence; '
+                        'answer_quote must be an exact substring of answer, empty only for uncertain. Keep the original rubric.'}
+                e=self._invoke('evaluator',s,inputs,Evaluation,save)
+                budget() # Completed late results cannot authorize another role/action.
+                if binding()!=original_binding:raise CollaborationError('interview_question_changed')
+                ids=e.covered_ids+e.missing_ids
+                if len(ids)!=len(set(ids)) or not set(ids)<=set(topic.points):reject_evaluation('interview_invalid_evaluation_ids')
+                assessments=e.point_assessments
                 if len({a.point_id for a in assessments})!=len(assessments):reject_evaluation('interview_invalid_semantic_review')
                 for a in assessments:
                     if a.point_id not in topic.points or (a.answer_quote and a.answer_quote not in s.pending.answer) or (a.status!='uncertain' and not a.answer_quote):
                         reject_evaluation('interview_invalid_semantic_review')
-                    if s.mode=='llm' and a.status=='correct' and a.point_id not in e.covered_ids:
+                    if s.mode=='llm' and a.status=='correct' and a.point_id in e.missing_ids:
                         reject_evaluation('interview_inconsistent_semantic_review')
-                    if a.status!='correct':
-                        e.covered_ids=[k for k in e.covered_ids if k!=a.point_id]
-                        e.missing_ids=list(dict.fromkeys([*e.missing_ids,a.point_id]));e.recommended_action='follow_up'
+                reason=('interview_invalid_evaluation_ids' if set(ids)!=set(topic.points) else
+                    'interview_incomplete_semantic_review' if s.mode=='llm' and not e.has_complete_assessments(topic.points) else None)
+                if reason is None:
+                    if s.mode=='llm':
+                        s.execution.record('evaluator','gate',code='evaluation_attempt_passed',metrics={'attempt':attempt})
+                    break
+                if s.mode!='llm':reject_evaluation(reason)
+                missing=sorted((set(topic.points)-set(ids)) | (set(topic.points)-{a.point_id for a in assessments}))
+                s.pending.evaluator_retry_reason=reason;s.pending.evaluator_missing_ids=missing
+                s.execution.record('evaluator','stopped',code=reason,metrics={'attempt':attempt,
+                    'missing_rubric_ids':missing,'retry_exhausted':attempt>=EVALUATOR_MAX_ATTEMPTS})
+                # Persist the consumed attempt before another dispatch. A crash before
+                # this checkpoint leaves model_inflight=True and cannot replay it.
+                save()
+                if attempt>=EVALUATOR_MAX_ATTEMPTS:raise CollaborationError(reason)
+            for a in assessments:
+                if a.status!='correct':
+                    e.covered_ids=[k for k in e.covered_ids if k!=a.point_id]
+                    e.missing_ids=list(dict.fromkeys([*e.missing_ids,a.point_id]));e.recommended_action='follow_up'
             # Deterministic risk signals cannot be waived by an online evaluator.
             counterexample=local_evaluate(s)
             if counterexample.claim_needs_evidence:e.claim_needs_evidence=True

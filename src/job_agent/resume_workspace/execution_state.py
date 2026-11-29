@@ -107,6 +107,7 @@ def interview_identity(s):
 
 
 def sync_interview(s,owner=None):
+    from job_agent.resume_workspace.interview_contracts import EVALUATOR_MAX_ATTEMPTS
     if s.execution is None:
         if owner is None:raise ValueError('execution_owner_required')
         s.execution=SharedRunState(run_id=s.session_id,trace_id='trace-'+s.session_id,owner_id=owner,task='interview',
@@ -114,6 +115,11 @@ def sync_interview(s,owner=None):
                 'prompt':'rag-project-source-2' if s.current and s.current.evidence_boundary else 's4-interview-1'},
             limits={'role_calls':s.max_turns*2,'tools':18,'input_chars':30000,'active_ms':s.max_turns*60000})
     s.execution.revision=s.revision;s.execution.status=s.status;s.execution.next_action=s.next_node
+    # Recalculate metadata for old checkpoints; usage counters are never reset.
+    attempts=EVALUATOR_MAX_ATTEMPTS if s.mode=='llm' else 1
+    s.execution.limits.update(role_calls=s.max_turns*(attempts+1),
+        evaluator_calls=s.max_turns*attempts,interviewer_calls=s.max_turns,
+        evaluator_attempts_per_answer=attempts)
     s.execution.usage={**s.usage.model_dump(),'tool_calls':s.tool_calls}
     s.execution.evidence_pack_ids=[p.pack_id for p in s.evidence_packs]
     return s.execution
