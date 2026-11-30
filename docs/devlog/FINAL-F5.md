@@ -6,7 +6,7 @@
 项目索引目前同步阻塞HTTP；浏览器关闭不应丢任务，也不能靠消息当事实真相。旧ReliableWorker依赖PostgresRunRepository/RedisStreamDispatchQueue和v1 AgentExecutionAdapter，其请求是semantic_job_flow/application_assistant_flow，不能假装直接接入v2项目索引。
 
 ## 方案/备选
-本环境Docker/PG/Redis未就绪。保留旧部署链，新增最小SQLite产品任务适配：复用旧RunStatus状态词汇和事务claim/租约/fencing原则，数据库同时保存任务与可领取状态，避免引入新中间件或不持久的BackgroundTasks。不是PG/Redis Outbox集成，不宣传分布式生产保证；生产接入仍BLOCKED。首条实际耗时链为代码索引，无外部副作用，崩溃后可安全重建派生索引。模型任务未知结果不纳入自动重放。
+本环境Docker/PG/Redis未就绪。保留旧部署链，新增最小SQLite产品任务适配：复用旧RunStatus状态词汇和事务claim/租约/fencing原则，数据库同时保存任务与可领取状态，避免引入新中间件或不持久的BackgroundTasks。生产接入仍BLOCKED。首条实际耗时链为代码索引，无外部副作用，崩溃后可安全重建派生索引。模型任务未知结果不纳入自动重放。
 
 ## 验收/测试计划
 submit202→独立工作线程→进度查询→可用索引；同键一致/不同输入冲突；owner、并发claim、租约过期、旧worker不能提交、发布后崩溃再执行、项目删除、队列取消/失败上限。保存pytest日志与真实服务重启/worker故障记录；未跑项明确NOT_RUN。
@@ -16,7 +16,7 @@ submit202→独立工作线程→进度查询→可用索引；同键一致/不�
 
 `ProjectsPanel.jsx`→POST index-tasks202→后台线程领取→静态解析/原子发布→GET tasks轮询→显示可用索引。离开页面可从项目任务历史重开，失网显示手动刷新；未把长请求绑在页面等待里。
 
-真实`python scripts/verify_v3_local_recovery.py`：隔离HTTP服务+公开Starlette ZIP104文件+独立Worker，索引提交后注入退出70，任务仍RUNNING；等待2秒租约，第二子Worker执行成功、attempts2，同键不另建、异主404，7.899秒。不是Mock，也未用PG/Redis。证据evidence/v3/f5-live-worker-recovery.json。首次失败是独立CLI漏仓库ROOT import路径，修复后重跑，失败日志保留。
+真实`python scripts/verify_v3_local_recovery.py`：隔离HTTP服务+公开Starlette ZIP104文件+独立Worker，索引提交后注入退出70，任务仍RUNNING；等待2秒租约，第二子Worker执行成功、attempts2，同键不另建、异主404，7.899秒。也未用PG/Redis。证据evidence/v3/f5-live-worker-recovery.json。首次失败是独立CLI漏仓库ROOT import路径，修复后重跑，失败日志保留。
 
 pytest相关76/0/0，最新针对性61/0/0；全量855/2/50，真实缺依赖未绕过。前端13通过/build通过。F7浏览器真实ZIP上传后202排队→完成→6文件索引可检索；刷新/任务历史保留，截图f7-async-index.png，独立只读断言f7-demo-state.json。
 

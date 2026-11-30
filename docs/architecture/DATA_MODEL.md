@@ -7,7 +7,7 @@
 - interview_contracts.py/InterviewRepository：rw_interviews私有state包含track/固定项目或prior/计划/已答/下一节点/预算/工具指纹和公开trace；row owner与request/state hash校验。新增字段默认兼容旧记录；引用每读重验。rw_interview_answers保存幂等答复键，租约防并发。弱项主题/参考要点从持久已答状态派生，不凭空新建向量“记忆”。
 - tasks.py：v3_tasks外键project/snapshot，唯一(owner,request_key)，固定索引版本，status/stage/result/error/lease token/until/attempts。索引发布同事务fencing；只有幂等派生索引自动恢复，无付费副作用。
 
-身份仍是本地可信令牌映射，不宣称完整User注册/OIDC表；长期学习记录复用InterviewState和prior_session关联，公共Question是版本知识实体。没有新增对象存储、消息总线或图数据库。旧PG Run/Event/Outbox保留独立schema，不谎称已迁新产品。
+身份仍是本地可信令牌映射，长期学习记录复用InterviewState和prior_session关联，公共Question是版本知识实体。没有新增对象存储、消息总线或图数据库。旧PG Run/Event/Outbox保留独立schema，不谎称已迁新产品。
 
 以下为F1保留结构与边界。
 

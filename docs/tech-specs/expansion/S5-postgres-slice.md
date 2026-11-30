@@ -2,7 +2,7 @@
 
 版本1.1，2026-10-22；工程/隔离PG/合成迁移/真实Embedding verified。1.0在实施前写入，以下合同保留。基线S4最后435相关通过；现在默认SQLite，显式PG项目/快照/索引/任务同一权威域；旧PostgresRunRepository未被冒充复用。简历/面试/岗位域保持既有仓储，不全面迁移。实际ER、时序、失败与30分钟导读见[EXPAND-S5](../../devlog/EXPAND-S5.md)。
 
-最后相关455通过/4限定跳过32.34秒；真实PG14.24、原HTTP、Qwen1024维两个进程检索/项目面试、PG实例重启、独立worker、无SQLite影子写、离线CLI迁移/hash/备份回滚及单业务dump恢复均已验。4跳过为PG专属用例在SQLite参数分支；真实PG参数已跑。CLI迁移样例向量0，另有fixture向量迁移合同与真实PG向量重启，不能混称真实向量迁移。生产/容量/Redis与完整研究索引未验。
+最后相关455通过/4限定跳过32.34秒；真实PG14.24、原HTTP、Qwen1024维两个进程检索/项目面试、PG实例重启、独立worker、无SQLite影子写、离线CLI迁移/hash/备份回滚及单业务dump恢复均已验。4跳过为PG专属用例在SQLite参数分支；真实PG参数已跑。CLI迁移样例向量0，另有fixture向量迁移合同与真实PG向量重启，生产/容量/Redis与完整研究索引未验。
 
 ## 事务域与接口
 
@@ -21,14 +21,14 @@
 ## 发布和并发不变量
 
 1. 编码/解析在事务外；事务按project→snapshot→task锁顺序，核对owner、快照存在、任务RUNNING/有效token/lease、generation/config，再写不可变派生发布。
-2. task完成、active_publication、index_status在同一PG事务提交。中间故障全部回滚，保留旧发布；不是先写PG任务再写SQLite索引。
+2. task完成、active_publication、index_status在同一PG事务提交。中间故障全部回滚，保留旧发布
 3. 每次新请求的期望generation在事务里递增；同请求键去重不递增。旧任务即使自己的lease尚有效也不能覆盖较新的期望代次。worker模型/解析配置与请求不一致不得发布。
 4. 原3次恢复/心跳/队列配额保留；领取可用FOR UPDATE SKIP LOCKED（[PG14官方说明](https://www.postgresql.org/docs/14/sql-select.html)），只用于队列竞争，不当作通用一致性读取。到期校验用数据库时间，完成前再次核对，不靠模型结论。
 5. 引用仍按固定owner/project/snapshot/文件hash/行原文；PG不升级个人贡献或C1，不执行导入代码，不让模型写SQL。
 
 ## 资源与迁移
 
-现有psycopg3.3.4实际导入成功（binary/libpq18客户端，不是PG18服务），apt缓存PG14.23；没有可用postgres命令。先在项目output目录下载/核SHA、提取官方发行包，不apt install、不改系统/旧项目；必要时将独立运行时放本轮/tmp/job-agent-v3-*目录，由nobody运行PG，私有Unix socket，无公网端口。启动/停止只针对本轮精确PID/路径。Redis6.0不满足XAUTOCLAIM，S6另补6.2+；本阶段不假报Redis可用。
+现有psycopg3.3.4实际导入成功（binary/libpq18客户端，apt缓存PG14.23；没有可用postgres命令。先在项目output目录下载/核SHA、提取官方发行包，不apt install、不改系统/旧项目；必要时将独立运行时放本轮/tmp/job-agent-v3-*目录，由nobody运行PG，私有Unix socket，无公网端口。启动/停止只针对本轮精确PID/路径。Redis6.0不满足XAUTOCLAIM，S6另补6.2+；本阶段不假报Redis可用。
 
 迁移只在本轮合成SQLite夹具演示：源备份、只读一致快照、dry-run数量/hash/稳定ID核对，目标空域/冲突拒绝，拒绝迁移活动lease，写入后复核并切换配置；不删除源库，不复制旧项目可能私有的历史评测。回滚配置到原备份。schema版本明确，DDL迁移可重复且不破坏既存用户资料。
 

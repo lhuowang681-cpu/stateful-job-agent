@@ -2,13 +2,13 @@
 
 2026-10-22。状态：工程合同、隔离真实PG/HTTP/本地Embedding及合成迁移 verified；生产迁移、Redis交付、独立语义质量未验。实施前合同见[S5 Spec](../tech-specs/expansion/S5-postgres-slice.md)。
 
-源码仍无.git，不创建虚构提交。阶段起点S4最终源9d5b32c054309bccc65ea6ad99cc194f2c959be1298adf0abb75caa154ff9fef；真实Qwen HTTP及v3相关测试使用876063964b2bf665bdf26521673a56654d9dc606022414c09e7cc181180087f6；最后补配额并发/快照上限测试后为e5061d03c9756172c3c863bf5f8dce68302bd6089a49b291d4cfd6d2681dea2f，生产实现未改。hash/diff来自scripts/expansion_checkpoint.py与原始源码tar，不是Git历史。
+源码仍无.git，不创建虚构提交。阶段起点S4最终源9d5b32c054309bccc65ea6ad99cc194f2c959be1298adf0abb75caa154ff9fef；真实Qwen HTTP及v3相关测试使用876063964b2bf665bdf26521673a56654d9dc606022414c09e7cc181180087f6；最后补配额并发/快照上限测试后为e5061d03c9756172c3c863bf5f8dce68302bd6089a49b291d4cfd6d2681dea2f，生产实现未改。hash/diff来自scripts/expansion_checkpoint.py与原始源码tar
 
 ## 业务变化与基线
 
 原API已经有ZIP/快照、代码检索、面试引用和SQLite持久队列，但CodeRAG直接含SQLite SQL；旧PostgresRunRepository的Run模型与当前项目/快照任务不同，不能靠旧PG组件存在认定工作台已接PG。
 
-现在默认SQLite兼容；显式PROJECT_BACKEND=postgresql时，原项目/索引/任务路由与独立worker使用同一原生PG仓储。简历、审批、岗位、面试状态继续在既有SQLite域。模型只通过原工具查询，不能选择owner或写SQL。项目源码仍不证明个人贡献，引用/C1不升级。
+现在默认SQLite兼容；显式PROJECT_BACKEND=postgresql时，原项目/索引/任务路由与独立worker使用同一原生PG仓储。简历、审批、岗位、面试状态继续在既有SQLite域。模型只通过原工具查询，不能选择owner或写SQL。引用/C1不升级。
 
 ## 实际调用链和取舍
 
@@ -58,7 +58,7 @@ erDiagram
 |v3_index_publications/publication_id|快照级联FK；parser_version、report payload/hash、generation；UNIQUE(snapshot,publication)|事务内生成不可变发布；旧发布随快照清理|
 |v3_index_symbols/(publication,symbol)|发布级联FK；符号payload|report内含完整符号payload hash清单|
 |v3_index_chunks/(publication,chunk)|发布级联FK；chunk payload/hash|载荷与report清单双重校验|
-|v3_index_edges/(publication,source,target,kind,line)|发布级联FK；静态关系|report含排序后的完整边hash；不是运行结果|
+|v3_index_edges/(publication,source,target,kind,line)|发布级联FK；静态关系|report含排序后的完整边hash|
 |v3_index_vectors/(publication,model_id)|发布级联FK；实际维度、payload/hash|model_id为完整scope/解析/编码文本/模型身份；不复用不完整键|
 |v3_tasks/task_id|owner/project/snapshot复合FK；UNIQUE(owner,request_key)；request_hash、index/config版本、generation、status/stage/result/error、lease_token/until、attempts、创建/更新时间、event_seq|配额20全局/3每owner活动任务；队列索引status/lease/created；三次恢复上限|
 |v3_task_events/(task,seq)|任务级联FK；kind、attempt、recorded_at|同事务追加安全状态码，不存源码/模型私有输入|
@@ -86,9 +86,9 @@ sequenceDiagram
   I-->>W: 同一COMMIT
 ```
 
-新请求提高期望代次，旧worker即使lease未过期也不能覆盖；同请求键去重不提高代次。Native PG worker不再调用另一个complete事务。中途异常回滚全部新行和指针，原发布继续可读。取消只接受QUEUED，领取先赢则取消409；不宣称已支持运行中强制取消。SKIP LOCKED只用于队列竞争，普通一致性读取不跳行（[PG14官方SELECT说明](https://www.postgresql.org/docs/14/sql-select.html)）。
+新请求提高期望代次，旧worker即使lease未过期也不能覆盖；同请求键去重不提高代次。Native PG worker不再调用另一个complete事务。中途异常回滚全部新行和指针，原发布继续可读。取消只接受QUEUED，领取先赢则取消409；SKIP LOCKED只用于队列竞争，普通一致性读取不跳行（[PG14官方SELECT说明](https://www.postgresql.org/docs/14/sql-select.html)）。
 
-面试SQLite与项目PG不构成分布式事务。InterviewRepository使用已选中CodeRAG，每次载入重查固定引用；同SQLite域才复用当前连接，跨PG域不传SQLite连接。源删除后引用失效，不能把旧面试文本当成仍有效源码。
+InterviewRepository使用已选中CodeRAG，每次载入重查固定引用；同SQLite域才复用当前连接，跨PG域不传SQLite连接。源删除后引用失效，不能把旧面试文本当成仍有效源码。
 
 ## 功能轨迹与实际验证
 
@@ -98,11 +98,11 @@ sequenceDiagram
 4. **独立进程与备份**：实际执行原scripts/v3_task_worker.py --once，原生PG task一次SUCCEEDED并含publication_committed。保存单个合成HTTP业务PG dump/SQLite面试库/固定scope/state与hash，再恢复到本轮另一数据库s5_replay_v1，验证任务/项目/快照ID、所有保存引用、词面查询及向量payload hash。恢复探针未重新加载模型；不把这个小业务包当最终A—G评测索引。
 5. **离线迁移**：project_migration.py只读一致SQLite快照和不覆盖备份，拒绝活动任务、损坏hash、非空目标；一PG事务导入并反投影核完整domain hash，保留旧project/snapshot/task/evidence ID。单元合同包括fixture向量缓存。实际CLI dry-run/apply样例2项目/2快照/2文件/2索引/4符号/4chunks/1完成任务，**该CLI样例向量为0**；源/目标域hash均95b6c48fa3407d226af7bc03ff5384a0c680407cc5138e5d0f22cfdd2b23222c。源进程退出后才导入，新PG读取旧引用和历史任务成功；另复制保留备份恢复SQLite并查旧引用/检索成功。未迁生产、未复制旧项目私料。
 
-最后扩大原S4同模块并加新合同：**455通过/0失败/4跳过，32.34秒**；原S4的435项均包含，新增24参数用例有20通过/4上述限定跳过；补验并发项目配额只有一方占最后名额、快照去重/10版本上限和文件大小。不是全仓/前端/浏览器复验，也不是性能或语义收益实验；S0缺资源失败原样保留。
+最后扩大原S4同模块并加新合同：**455通过/0失败/4跳过，32.34秒**；原S4的435项均包含，新增24参数用例有20通过/4上述限定跳过；补验并发项目配额只有一方占最后名额、快照去重/10版本上限和文件大小。S0缺资源失败原样保留。
 
 ### 资源记录
 
-apt缓存14.23的镜像404，官方索引下载后包直连读超时，两次失败日志保留。实际取官方jammy-security索引14.24、镜像下载3个包并逐一比对原索引SHA256，在output提取；没有apt install/系统服务变更。仅本轮/tmp/job-agent-v3-pg-s5-20261022由nobody运行，socket目录700、listen_addresses为空；实际server_version 14.24，psycopg3.3.4/libpq18仍只是客户端。重启仅针对这个实例。隔离实例保留给S6，不动旧项目/旧服务；不宣称生产安装完成。
+apt缓存14.23的镜像404，官方索引下载后包直连读超时，两次失败日志保留。实际取官方jammy-security索引14.24、镜像下载3个包并逐一比对原索引SHA256，在output提取；没有apt install/系统服务变更。仅本轮/tmp/job-agent-v3-pg-s5-20261022由nobody运行，socket目录700、listen_addresses为空；实际server_version 14.24，psycopg3.3.4/libpq18仍只是客户端。重启仅针对这个实例。隔离实例保留给S6，不动旧项目/旧服务
 
 ### 证据入口
 
@@ -126,7 +126,7 @@ HTTP实际执行脚本：scripts/expansion_postgres_http.py，build与reload分�
 
 默认仍SQLite/Embedding关闭。新PG服务是本轮合成隔离验证，身份仍原本地token映射；无生产权限/运维/容量结论。schema只定义版本与hash，未来DDL变化需显式增量迁移，不能更改同版本hash后强行启动。历史publication未做在线回收，按快照生命周期保存。
 
-S6继续同PG事务Outbox→Redis Streams→独立worker/ACK/重领故障矩阵；当前PG轮询不等于该闭环。S1最终60—80候选/人工、S7来源学习与S8统一验收尚待做。真实模型检索接通不代表准确率或个人掌握，用户学习不代勾完成。
+S6继续同PG事务Outbox→Redis Streams→独立worker/ACK/重领故障矩阵；S1最终60—80候选/人工、S7来源学习与S8统一验收尚待做。用户学习不代勾完成。
 
 ## 30分钟学习单元
 
@@ -143,5 +143,5 @@ S6继续同PG事务Outbox→Redis Streams→独立worker/ACK/重领故障矩阵�
 - **为什么不能只把任务表迁PG？** 项目存在、固定快照、派生发布和任务成功需要同一权威事务；两库先后写会有假成功和回滚窗口。本切片只跨域重新验证引用，不假装有跨库事务。
 - **request_key、generation和lease_token能互替吗？** 请求键防重复/冲突；generation防旧请求覆盖新期望；token+DB时间防旧执行实例接管后继续提交，各有不同身份。
 - **为什么索引有publication而不直接UPDATE chunks？** 用不可变行和active指针实现原子切换；同一读事务获得同版载荷，异常保留旧版。代价是多占历史空间，需明确清理生命周期。
-- **恢复后为什么还要校验引用？** 数据库服务或任务成功不保证来源未删除/载荷未损坏；固定owner/快照/文件hash/原文行和report清单仍逐次核验，不提升个人贡献事实。
-- **迁移hash相同为什么不等于生产迁移完成？** 这里只验证停止写入的合成库；需生产权限、备份/停写窗口、目标权限和运维验收。dry-run不切换权威，apply保留源，回滚也需配置切换和源状态核对。
+- 固定owner/快照/文件hash/原文行和report清单仍逐次核验，不提升个人贡献事实。
+- 需生产权限、备份/停写窗口、目标权限和运维验收。dry-run不切换权威，apply保留源，回滚也需配置切换和源状态核对。

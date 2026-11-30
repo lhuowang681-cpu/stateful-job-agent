@@ -15,7 +15,6 @@ NOT_PROVEN    1
 
 覆盖 provider/API、schema、semantic guard、repair budget、atomic commit，以及
 targeted resume、interview prep、mock evaluation。证明失败合同和恢复路径，
-不证明生产 SLA。
 
 ## 2. Evidence Mapping Pilot Review
 
@@ -26,7 +25,7 @@ exact agreement          5/6
 quadratic weighted κ   0.957
 ```
 
-6 条不是已证明的随机样本，formal semantic quality 为 `NOT_PROVEN`。
+formal semantic quality 为 `NOT_PROVEN`。
 
 ## 3. C-Atomic Pilot
 

@@ -20,7 +20,7 @@
 | GET /interviews/{id}、/review | 活动显式投影；review完成门禁，学习资源/缺口/源码引用/可比对照 | InterviewRepository.get/review |
 
 兼容：旧InterviewStart默认use_retrieval=false并保留原请求hash序列化；V3界面显式启用检索。track=project必须固定项目/快照；weakness必须先有已完成prior_session。真实模型适配仍通过LLMHarness，结构化目标派发工具不等同provider原生function-calling协议。
-Task状态复用旧RunStatus：QUEUED/RUNNING/SUCCEEDED/FAILED/CANCELLED；该任务只处理无外部副作用索引，不设置虚假的waiting_user/unknown。模型未知执行由旧面试inflight保护，不由索引Worker重放。进度使用鉴权轮询，不声称实现SSE/WebSocket。
+Task状态复用旧RunStatus：QUEUED/RUNNING/SUCCEEDED/FAILED/CANCELLED；该任务只处理无外部副作用索引，不设置虚假的waiting_user/unknown。模型未知执行由旧面试inflight保护，不由索引Worker重放。进度使用鉴权轮询
 
 以下为F1保留合同。
 
@@ -40,4 +40,4 @@ Task状态复用旧RunStatus：QUEUED/RUNNING/SUCCEEDED/FAILED/CANCELLED；该�
 
 上述源码默认前缀src/job_agent/resume_workspace。JSON默认no-store，文件也不写第三方URL；页面内PDF.js只读本机已下载的字节。
 
-改写审批不是覆盖原始引用：新文字通过 `_apply_edits` 形成新 user_statement，run中保留 source_fact、entry_context、历稿/评审、最终版本ID。C1与not_verified不随审批提升。来源对齐、语义支持和独立真实性是不同维度。
+run中保留 source_fact、entry_context、历稿/评审、最终版本ID。C1与not_verified不随审批提升。来源对齐、语义支持和独立真实性是不同维度。

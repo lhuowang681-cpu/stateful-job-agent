@@ -17,7 +17,7 @@ POST 202
 -> GET Run
 ```
 
-这证明真实 Provider Adapter 能穿过现有异步服务纵向闭环。它不是压力测试，不证明生产吞吐、
+这证明真实 Provider Adapter 能穿过现有异步服务纵向闭环。
 可用性、SLA、成本或真实 LLM 的并发上限。四个 Run 的排队时间显示，当前单 Worker 串行执行是
 最明显的系统瓶颈。
 
@@ -80,7 +80,6 @@ HTTP 返回 `202` 后没有等待模型完成；最终结果通过 GET 查询。
 Run 的 2 次调用，Backend 指标观察到 22 次 DeepSeek 调用，累计 Provider latency 为 79.617 秒。
 
 样本只有四个，p95/p99 实际落在最大样本附近，不应被当作稳定统计量。它的用途是暴露串行排队，
-不是建立容量基线。
 
 ## 6. Token 与成本边界
 
@@ -88,7 +87,7 @@ Run 的 2 次调用，Backend 指标观察到 22 次 DeepSeek 调用，累计 Pr
 所以历史总 token 和总成本不可追溯。不能根据 latency、调用次数或最大输出长度反推实际 token。
 
 唯一已知 token 是直接 API 冒烟的 47 input / 11 output。后续运行会按 Provider 返回的 usage 分别
-累计 input/output token；指标不包含 prompt、response、用户或 Run 标识。成本计算仍不是本阶段目标，
+累计 input/output token；指标不包含 prompt、response、用户或 Run 标识。
 因为价格表是外部可变配置，而且本次历史 usage 不完整。
 
 ## 7. 故障与重试合同
@@ -102,8 +101,8 @@ Run 的 2 次调用，Backend 指标观察到 22 次 DeepSeek 调用，累计 Pr
 
 ## 8. 瓶颈与下一步
 
-当前证据表明 HTTP 控制面不是这组真实 Canary 的主要耗时；单 Worker 串行处理多个长 Run 产生了
-明显队列等待。合理的下一步不是对真实 API 加压，而是：
+单 Worker 串行处理多个长 Run 产生了
+明显队列等待。而是：
 
 1. 用 Mock Provider 验证增加 Worker 数后的 claim、租约、per-user/global admission 是否仍正确；
 2. 将 queue wait 与 execution time 拆成独立直方图，避免只看 E2E；

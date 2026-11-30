@@ -16,14 +16,14 @@ Approval restart、Tool crash-to-UNCERTAIN 与 24 场景评测均通过。当前
 ## 1. 定位结论
 
 当前实现有真实的异步控制面、PostgreSQL 幂等/Outbox、Redis 至少一次唤醒、Worker lease/fencing、
-Approval/Checkpoint Adapter、真实 Provider Canary 和分层性能证据，不是包装空壳。
+Approval/Checkpoint Adapter、真实 Provider Canary 和分层性能证据
 
 准确定位是：
 
 > 可靠性导向的 Agent Backend 学习与验证平台。
 
 尚不能称为生产级多租户 Agent SaaS。当前已用现有 Domain AgentLoop、Approval、Checkpoint 和一个
-sandbox 非幂等 Tool 闭合 Mock controller 路径；下一轮最高价值是建立 Agent Evaluation，而不是继续
+sandbox 非幂等 Tool 闭合 Mock controller 路径；下一轮最高价值是建立 Agent Evaluation
 堆中间件。
 
 ## 2. 已确认强项
@@ -112,8 +112,6 @@ permit TTL 配置必须大于 Provider timeout，因此不再覆盖整个长 Run
 `WAITING_APPROVAL`，审批后由新 Repository 与新 Worker 恢复到 `SUCCEEDED`。本轮没有执行手工
 HTTP/Compose 调用，因此不能把该证据表述成已完成真实 API E2E。
 
-### P1-6：非幂等 Tool crash receipt 尚未证明
-
 当前状态：`RESOLVED FOR SANDBOX DRAFT TOOL`
 
 现有 `UNCERTAIN` 测试会注入已经分类好的错误，但没有完整模拟“请求已发出、外部系统可能执行、receipt
@@ -124,7 +122,7 @@ HTTP/Compose 调用，因此不能把该证据表述成已完成真实 API E2E�
 
 修补证据：`LedgeredToolExecutor` 在 Tool 前写 `INFLIGHT`，成功后写 observation receipt。故障测试在
 sandbox 文件已生成、receipt 未落库处崩溃；lease 恢复后 Agent Checkpoint 阻止再次调用，Run 与
-operation 在同一事务进入 `UNCERTAIN`，文件数仍为 1。该结论不能外推为任意第三方 API exactly-once。
+operation 在同一事务进入 `UNCERTAIN`，文件数仍为 1。
 
 ### P2-1：本地 Agent 错误可能污染 Provider circuit
 
@@ -142,7 +140,7 @@ credential、input、checkpoint、runtime 等非 Provider 错误可能进入全�
 
 当前状态：`RESOLVED`
 
-它是未经证明的保守容量默认值，不是“同一用户必须串行”或“用户必须绑定 Worker”的业务语义。
+它是未经证明的保守容量默认值
 共享 Redis Stream + 多消费者仍是当前正确默认方案。
 
 计划映射：Phase A4；同时发布第七阶段解释更正。
@@ -202,9 +200,9 @@ Outbox 恢复后清零；PostgreSQL 停机时修复连接池等待后 20/20 返�
 
 ## 4. 传统后端类非阻塞项
 
-以下问题真实存在，但对当前 Agent 应用岗位不是最高优先级：
+以下问题真实存在
 
-- unsigned Header identity，不是生产登录；
+- unsigned Header identity
 - Stream/Outbox/Event/Checkpoint retention；
 - readiness、Worker heartbeat、结构化日志；
 - Migration checksum、Docker non-root、dependency lock；

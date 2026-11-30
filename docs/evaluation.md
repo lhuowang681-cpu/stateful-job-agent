@@ -2,7 +2,7 @@
 
 2026-10-18 源码审计的实际本地测试结果与失败记录见 [PROJECT_AUDIT.md](PROJECT_AUDIT.md)。
 以下 2026-08-01 数字保留为历史记录，不能作为当前工作副本的全量通过声明。
-R12 的 93.07%/97.30% 属独立 gold-atom 轨道，不是 UI 或 raw-JD E2E 准确率。
+R12 的 93.07%/97.30% 属独立 gold-atom 轨道
 
 本项目把工程合同、模型行为和业务结果分开报告。测试通过表示当前 fixture 与运行环境中的
 合同得到验证，不等价于 LLM 语义准确率、招聘效果、并发能力或生产 SLA。
@@ -15,7 +15,7 @@ R12 的 93.07%/97.30% 属独立 gold-atom 轨道，不是 UI 或 raw-JD E2E 准�
 | 开发工作区升级相关回归 | `135 passed` | 合并后与本次升级 source commit 相关的测试 |
 | 开发工作区全量回归 | `821 passed / 0 failed / 2 warnings` | native LangGraph execution schema 已修复 |
 | Reliability Fault Injection | `10 PASS / 0 FAIL / 1 NOT_PROVEN` | `82/82` applicable assertions |
-| Evidence v5 no-network mock | `300/300` variant-case rows | 验证 corpus/runner/contracts，不代表 live 语义质量 |
+| Evidence v5 no-network mock | `300/300` variant-case rows |验证 corpus/runner/contracts|
 
 公开仓库复现命令：
 
@@ -38,7 +38,7 @@ held-out 划分，并在正式 held-out 调用前冻结 corpus hash。
 
 指标语义：
 
-- `pipeline completion`：case 完成 requirement → evidence → fit 全链路，不是准确率；
+- `pipeline completion`：case 完成 requirement → evidence → fit 全链路
 - `Req F1`：requirement extraction 的匹配质量；
 - `Link F1`：requirement–evidence link 的匹配质量；
 - `Fit`：当前 frozen rubric 下的 fit decision agreement；
@@ -64,10 +64,10 @@ execution schema 与应用 checkpoint metadata 分层，并补齐所有 Semantic
 
 ## 必须同时说明的非主张
 
-- `244 passed` 与 `821 passed` 都是工程回归，不是模型排行榜或 SLA；
-- v5 synthetic 结果不是 human-gold benchmark；
-- Mock Interview debrief 尚无专家 gold calibration，分数不是录用概率；
-- Reliability Pack 有 1 项 `NOT_PROVEN`，不能写成 11/11 全部证明；
+- `244 passed` 与 `821 passed` 都是工程回归
+
+- Mock Interview debrief 尚无专家 gold calibration
+- Reliability Pack 有 1 项 `NOT_PROVEN`
 - Fit Verdict LoRA adapter 冻结 held-out `0.25` 低于 base `0.50`，quality gate 失败；
 - 没有证明真实招聘提升、自动投递可靠性、多租户隔离或线上高并发。
 

@@ -1,6 +1,6 @@
 # 本地运行与部署
 
-当前目标为单机本地Demo，公开演示口令只允许合成/公开资料；不是公网账号服务。默认监听127.0.0.1。已有构建时无需Node；重新构建需Node≥22.12，验证环境Node24.19/Python3.12.14。
+当前目标为单机本地Demo，公开演示口令只允许合成/公开资料；默认监听127.0.0.1。已有构建时无需Node；重新构建需Node≥22.12，验证环境Node24.19/Python3.12.14。
 
 ## 从源码启动
 ```powershell
@@ -21,10 +21,10 @@ Linux用`.venv/bin/python`。浏览器打开http://127.0.0.1:8019，主用户公
 docker compose -f compose.workbench.yml up --build
 ```
 Dockerfile.workbench/compose.workbench.yml已提供：Node构建、非root Python、OFL字体、SQLite命名卷、宿主端口只绑定127.0.0.1；容器内监听0.0.0.0用于端口映射。本环境无Docker/WSL发行版，构建/启动标NOT_RUN，不能称容器部署验收通过。
-旧compose.backend.yml对应独立PG/Redis v1，不是该React产品的存储迁移；勿混用验证结果。
+旧compose.backend.yml对应独立PG/Redis v1，勿混用验证结果。
 
 ## 私人本地工作区与在线模式
-`resume_workspace/main.py::create_app`要求由环境提供≥32字符ASCII私有令牌、数据库路径，可选择在线provider。自行本地设置，勿把真实令牌粘贴进README/聊天/版本库。使用`python -m uvicorn job_agent.resume_workspace.main:create_app --factory --app-dir src --host 127.0.0.1 --port 8021`，并在项目根运行以满足旧fit_verdict_engine导入。该模式不是完整注册/OIDC多租户登录。
+`resume_workspace/main.py::create_app`要求由环境提供≥32字符ASCII私有令牌、数据库路径，可选择在线provider。自行本地设置，勿把真实令牌粘贴进README/聊天/版本库。使用`python -m uvicorn job_agent.resume_workspace.main:create_app --factory --app-dir src --host 127.0.0.1 --port 8021`，并在项目根运行以满足旧fit_verdict_engine导入。
 仅配置Key不会获得外发授权：产品每次在线调用仍要用户同意发送范围；源码片段/经历可能含私人信息，先审查。不自动重放未知模型结果。当前演示真实LLM/Embedding未配置，不能声称在线质量通过。
 
 ## 验证

@@ -1,20 +1,16 @@
 # 文档导航
 
-- [demo.md](demo.md)：从长期偏好、JD 分析、Evidence 到申请阶段与面试准备的面试现场 Demo。
-- [resume_notes.md](resume_notes.md)：基于当前实现与实验结果的中英文简历 bullet 和 60 秒项目介绍。
-- [interview_notes.md](interview_notes.md)：围绕 Runtime、MCP、Memory、RAG、Evidence、幂等与实验决策的常见追问。
-- [architecture.md](architecture.md)：CareerStore、Evidence v2、Adaptive Interview、Runtime 与 UI 的职责边界。
-- [evaluation.md](evaluation.md)：公开测试、故障注入、Evidence v5 与已知失败的正确口径。
-- [security-boundaries.md](security-boundaries.md)：live credential、迁移、Evidence 单向依赖、Tool 与失败边界。
-- [evidence/current_status.md](evidence/current_status.md)：2026-08-01 当前事实、数字、非主张与未实现范围。
-- [tech-specs/agent_application_optimization_plan_zh.md](tech-specs/agent_application_optimization_plan_zh.md)：Agent 应用方向的分阶段优化计划与验收合同。
-- [evidence/backend_service_agent_application_audit_20260802_zh.md](evidence/backend_service_agent_application_audit_20260802_zh.md)：异步可靠性、部署闭环与 Agent 岗位价值审计。
-- [evidence/application_assistant_phase_c_eval_20260802_zh.md](evidence/application_assistant_phase_c_eval_20260802_zh.md)：24 条 Mock Agent 场景的 Tool、Approval、Grounding、恢复与副作用评测。
-- [evidence/backend_service_phase_d_debug_smoke_20260802_zh.md](evidence/backend_service_phase_d_debug_smoke_20260802_zh.md)：脱敏 Run provenance API 与 Mock/DeepSeek 单请求 Smoke。
-- [performance/backend_service_final_fault_matrix_20260802_zh.md](performance/backend_service_final_fault_matrix_20260802_zh.md)：最终 HTTP、Worker 扩展、背压与 Redis/PostgreSQL/Worker 故障恢复矩阵。
-
-根目录 [README](../README.md) 提供安装、live-only 启动方式和项目总览。
-
-本公开镜像只保留可复现的工程材料、synthetic fixture 和脱敏 evidence summary；不包含
-`docs/learning`、真实简历、私人运行输出、模型原始响应、凭据或内部业务数据。学习资料和
-面试输出也不会成为 Runtime Evidence source。
+| 入口 | 内容 |
+| --- | --- |
+| [项目总览](../README.md) | 功能、架构、快速体验与实验结果 |
+| [当前实现规格](tech-specs/CURRENT_SPEC.md) | 当前模块、数据流与实现入口 |
+| [系统架构](architecture.md) | CareerStore、Evidence、面试、Runtime 与 UI |
+| [运行与演示](demo/EXPANSION_RUNBOOK.md) | 启动步骤、操作流程与验证记录 |
+| [部署说明](demo/DEPLOYMENT.md) | 环境配置、工作区与服务启动 |
+| [评测结果](evaluation/RESULTS.md) | 冻结数据、检索对照和执行结果 |
+| [评测基线](evaluation/BASELINES.md) | 实验设置与比较方案 |
+| [源码指南](INTERVIEW_SOURCE_GUIDE.md) | 核心符号、调用链与代码阅读顺序 |
+| [项目介绍与简历表述](resume_notes.md) | 三条版、五条版与 60 秒介绍 |
+| [面试问题](interview_notes.md) | Runtime、MCP、Memory、RAG、恢复与实验设计 |
+| [学习入口](learning/00_READ_FIRST.md) | 端到端调用链、多 Agent、检索与评测教材 |
+| [阶段日志](devlog/INDEX.md) | 各阶段设计、实现与验收记录 |

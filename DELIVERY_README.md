@@ -25,7 +25,7 @@
 ## 建议阅读顺序
 
 1. 先读 [全过程学习报告](docs/learning/OPTIMIZATION_JOURNEY.md)，建立整个升级过程的地图。
-2. 按 [部署说明](docs/demo/DEPLOYMENT.md) 和 [演示脚本](docs/demo/DEMO_SCRIPT.md) 操作产品；服务需要自行启动，旧端口链接不代表当前仍在运行。
+2. 按 [部署说明](docs/demo/DEPLOYMENT.md) 和 [演示脚本](docs/demo/DEMO_SCRIPT.md) 操作产品；服务需要自行启动
 3. 阅读 [端到端调用链](docs/learning/01_END_TO_END.md)，对照代码理解一个请求。
 4. 分别学习 [多 Agent](docs/learning/02_MULTI_AGENT.md)、[公共 RAG](docs/learning/03_PUBLIC_RAG.md)、[Code-aware RAG](docs/learning/04_CODE_AWARE_RAG.md)、[运行时](docs/learning/05_RELIABLE_RUNTIME.md) 和 [评测](docs/learning/06_EVALUATION.md)。
 5. 回看相应阶段报告中的备选方案、失败案例与真实验证，最后用 [32 个面试问答](docs/learning/INTERVIEW_QA.md) 自测。

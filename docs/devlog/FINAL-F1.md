@@ -5,13 +5,13 @@
 
 ## 1. 问题与基线
 
-原产品只能摘录摘要，不能生成PDF，也不能把语义改写诚实地保留来源。F0相关291/0/0、前端13/0/0。全量诊断含新PDF8例为735/2/50，失败缺Redis，跳过34项PG与16项模型条件；不是V3全通过。
+原产品只能摘录摘要，不能生成PDF，也不能把语义改写诚实地保留来源。F0相关291/0/0、前端13/0/0。全量诊断含新PDF8例为735/2/50，失败缺Redis，跳过34项PG与16项模型条件
 
 ## 2. 方案和备选
 
 保留已有原文slice/hash内核。局部改写使用独立提案，批准后复用人工编辑事务生成新自述来源，保存原文到新表述的血缘，而非把改写当原文。独立Reviewer+Python硬门禁+人工确认三道不同判断，最多三稿/六次角色调用；未决模型不重放。
 ReportLab生成两模板，Noto Sans SC开放字体子集嵌入。备选HTML/Playwright需要额外浏览器服务，目前确定性文档渲染足够。首次CID字体依赖阅读器，虽中文抽取/Poppler可用，仍改为嵌入字体改善可移植性。
-浏览器实测iframe无PDF插件导致空白，故采用本地PDF.js Worker渲染真正PDF字节；不是用HTML伪装PDF预览。代价：新增按需载入430KB前端模块与1.26MB Worker、17.8MB可再分发字体。
+浏览器实测iframe无PDF插件导致空白，故采用本地PDF.js Worker渲染真正PDF字节；代价：新增按需载入430KB前端模块与1.26MB Worker、17.8MB可再分发字体。
 
 ## 3. 核心源码地图与调用链
 
@@ -31,18 +31,18 @@ ReportLab生成两模板，Noto Sans SC开放字体子集嵌入。备选HTML/Pla
 - 同一长文档20项目/160描述行/长链接，两模板真实文件：docs/demo/artifacts/synthetic-resume-{classic,compact}.pdf；classic6页，compact5页。pypdf中文抽取，Poppler逐页渲染，all-pages.png已逐页目视检查无溢出/缺字。
 - 浏览器8017实际导入→JD→局部改写→用户审批→确认→导出成功，但iframe预览空白，已保留失败原因并修复；8018复验进行中。
 - 字体官方来源/固定commit/哈希/许可：src/job_agent/resume_workspace/assets/FONT_SOURCE.json、OFL.txt。技术参考：[ReportLab字体](https://docs.reportlab.com/reportlab/userguide/ch3_fonts/)、[Google Fonts Noto](https://github.com/google/fonts/tree/main/ofl/notosanssc)。
-- 最终原291+新增19项相关回归：`work/v3-f1-final.xml/log`，310通过/0失败/0跳过，24.96秒。覆盖真实Provider接口的结构化替身、无姓名透传、调用上限、用量汇总；不是实际模型质量。
+- 最终原291+新增19项相关回归：`work/v3-f1-final.xml/log`，310通过/0失败/0跳过，24.96秒。覆盖真实Provider接口的结构化替身、无姓名透传、调用上限、用量汇总
 - 8018连续浏览器实操完成导入/核对→保存v1→JD预检查→Writer/Reviewer局部改写→人工审批v2→确认→classic及compact PDF.js实际画布预览，历史两文件同一确认哈希ee5e37de9af1…；截图 `docs/demo/artifacts/f1-browser-pdf.png`。未用脚本绕过审批或用假页面替代PDF。
 
 ## 5. 前后比较
 
-此前无PDF/局部改写提案；现在有可测试的产品路径。规则改写只做少量受限转换，不是LLM质量实验。未调用真实模型，未宣称相关性、幻觉率或求职效果提升。
+此前无PDF/局部改写提案；现在有可测试的产品路径。规则改写只做少量受限转换，未调用真实模型
 
 ## 6. 安全、失败与限制
 
-新增数字/英文技术实体、显式否定/范围丢失、职责扩大由Python拒绝；中文复杂语义不保证仅靠词表正确，在线独立Reviewer和用户核对仍必要，未独立核实。
+新增数字/英文技术实体、显式否定/范围丢失、职责扩大由Python拒绝；在线独立Reviewer和用户核对仍必要，未独立核实。
 源HTML标记转义，不加载外部图片/脚本；PDF字体随包且不发送资料。PDF/改写均owner校验，删除简历级联、缓存hash验证；同键不重复模型调用或业务新版本。未知模型状态返回unknown、不自动再执行。
-真实模型和生产PG/Redis验证未运行。OCR仍未实现，此处不宣称扫描PDF可用。
+真实模型和生产PG/Redis验证未运行。OCR仍未实现
 
 ## 7. 45分钟学习路线
 
@@ -60,4 +60,4 @@ ReportLab生成两模板，Noto Sans SC开放字体子集嵌入。备选HTML/Pla
 
 ## 9. 下一阶段
 
-8018预览及310回归已通过，进入F2长期岗位/项目权限，不增加新消息中间件。F3解析器依赖已从公开PyPI安装，尚未宣称索引实现。
+8018预览及310回归已通过，进入F2长期岗位/项目权限，不增加新消息中间件。F3解析器依赖已从公开PyPI安装

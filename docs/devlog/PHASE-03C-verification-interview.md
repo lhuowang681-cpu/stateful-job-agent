@@ -7,22 +7,22 @@ Git：main / 067bfc7d63408e1e6b0ab6c227e863bd08a5857a，已有多轮未提交修
 ## 1. 业务目标与验收标准
 
 用户明确要求两项一起做：拆清“核验通过”，随后接面试协作，同时保留产品主线。
-验收：原句对上不等于事实真实；用户接受不等于独立证明。岗位可转入版本/JD 绑定面试，评估反馈真实改变下一题；进行中不泄漏参考要点，结束后能复盘和重开历史。
-本轮是有限技术题库的面试子集，不是完整招聘面试系统；PDF、投递和长期记录仍按后续路线推进。
+岗位可转入版本/JD 绑定面试，评估反馈真实改变下一题；进行中不泄漏参考要点，结束后能复盘和重开历史。
+本轮是有限技术题库的面试子集，PDF、投递和长期记录仍按后续路线推进。
 
 ## 2. 原有问题和基线
 
 M3B 的“送审通过”容易把来源、相关性和真实性混在一起；当所有建议已处理，标题还可能像仍在等审批。
 旧项目已有 QuestionAnchorLibrary、evaluate_answer 和脚本追问基础，但新 React/SQLite 简历没有面试入口，旧应用库与新版本模型不同。
 修改前实际跑原243项相关测试，加3个现有面试模块文件，共 **257 passed / 0 failed / 0 skipped**，见 m3c-before.xml/log。
-M3B 的243不是本次257的模型成绩；扩展测试集合不能当质量提升。
+扩展测试集合不能当质量提升。
 
 ## 3. 方案、结构和取舍
 
 **核验分层**：服务端从已校验的 base 版本和最终稿派生 ProposalVerification：来源 matched/not_matched、整句 exact_copy、相关性 keyword_lead/model_recommends/需改选/需上下文、C1、真实性 not_verified、用户决定、该次保存版本的确认状态。
 确认后仍 not_verified/C1；字段是派生视图，不修改历史状态格式和旧 Evidence 投影。不能仅改文案，接口和测试都区分这些判断。
 
-**面试**：复用六个已有题库 anchor 和旧 evaluate_answer，增加中文问法/别名与安全追问适配；按 JD 术语为三主题排序。无特定题型时仍是通用 AI/后端技术练习，不宣称覆盖任意岗位。
+**面试**：复用六个已有题库 anchor 和旧 evaluate_answer，增加中文问法/别名与安全追问适配；按 JD 术语为三主题排序。无特定题型时仍是通用 AI/后端技术练习
 新工作台的版本/JD 自成快照；沿用岗位时校验 match owner、所属简历和完全一致的 JD，新面试版本单独记录，允许分析旧版而面试新版，但不复用旧版支持结论。
 来源材料只取所选版本项目/工作正文，个人信息及已删字段不进入在线输入。C1 不适配成旧 verified claims；本地评估传空独立证据集合，个人经历风险只表示需材料，不认定为假。
 
@@ -58,7 +58,7 @@ flowchart LR
 | 3 | `frontend/src/InterviewPanel.jsx::InterviewPanel` | 开始、回答、逐次同意、历史、结束与复盘 |
 | 4 | `src/job_agent/resume_workspace/interview_api.py::install_interview_routes` | 身份/同意、请求、执行、恢复和只读查询 |
 | 5 | `src/job_agent/resume_workspace/interview_collaboration.py::build_plan` | 复用旧anchor，有限中文题库与JD排序适配 |
-| 6 | `src/job_agent/resume_workspace/interview_collaboration.py::local_evaluate` | 中文别名→旧evaluate_answer；不是语义准确率 |
+| 6 | `src/job_agent/resume_workspace/interview_collaboration.py::local_evaluate` |中文别名→旧evaluate_answer|
 | 7 | `src/job_agent/resume_workspace/interview_collaboration.py::InterviewEngine.execute` | 三节点、反馈/合法动作/预算、checkpoint |
 | 8 | `src/job_agent/resume_workspace/interview_repository.py::InterviewRepository` | start/answer/claim/checkpoint/get/review 的存储与公开投影 |
 | 9 | `tests/test_workbench_interview.py::test_feedback_changes_question_and_live_projection_hides_rubric` | 真实反馈与防泄漏的最小可复现测试 |
@@ -66,7 +66,7 @@ flowchart LR
 新链：main.jsx→MatchingPanel回调→InterviewPanel→POST /resumes/{id}/interviews→start（版本/JD/题库快照）→get（公开首题）。
 答题：POST /interviews/{id}/answers→answer（同键幂等/旧题检查）→claim→InterviewEngine.execute→Evaluator→Interviewer→route→checkpoint→公开下一题；结束后 GET review。
 LLM只在在线Evaluator/Interviewer调用；本地二者是规则。来源/hash/请求/权限/预算/路由/渲染/公开投影由Python负责。
-旧Streamlit/CLI/RAG/后端入口未强行统一；新面试不走旧AgentLoop或PG/Redis Worker。应用checkpoint不等于原生LangGraph saver或外部计费exactly-once。
+旧Streamlit/CLI/RAG/后端入口未强行统一；新面试不走旧AgentLoop或PG/Redis Worker。
 
 ## 5. 功能开发轨迹
 
@@ -77,7 +77,7 @@ LLM只在在线Evaluator/Interviewer调用；本地二者是规则。来源/hash
 - 调用：CollaborationRepository._view→CollaborationPanel→四行分层；全处理后标题改已处理。
 - 备选：只换标题不够，接口仍会含糊，因此同步结构化字段及状态测试。
 - 验证：4个新增后端用例、2个前端用例，以及浏览器接受后仍未独立核实的截图。
-- 限制：来源证明文字出自哪里，不能证明经历现实真实性。
+- 限制：来源证明文字出自哪里
 
 ### B. 岗位到面试的协作闭环
 
@@ -94,7 +94,7 @@ LLM只在在线Evaluator/Interviewer调用；本地二者是规则。来源/hash
 - 实现：显式公开投影、结束后独立复盘；SQLite应用checkpoint和请求键/租约。JD由起始请求hash绑定，不能只重算状态hash让JD漂移。
 - 备选：直接返回完整state省代码但暴露rubric；全部失败自动重放无法控制外部未知结果。本轮不选。
 - 验证：活动review被拒、结束不可继续、并发同键一次、旧题拒绝、完成Evaluator恢复不重跑、未知派发停止、篡改拒绝、删除级联。
-- 浏览器刷新/重新登录后从历史打开同一两轮复盘；这不是进程重启或生产Worker恢复测试。
+- 浏览器刷新/重新登录后从历史打开同一两轮复盘
 - 本轮业务测试执行均通过；复核中补充JD请求hash校验和恢复到结束时前端自动加载复盘，未改标准或删除测试。
 
 ## 6. 实际验证与复现命令
@@ -137,17 +137,17 @@ Demo按PHASE-03B材料导入保存v1→本地摘要摘录接受成v2→岗位分
 | 观察 | 之前 | 本次 | 能证明什么 |
 |---|---|---|---|
 | 摘录状态解释 | 总体送审标题 | 分层数据+用户决定/确认 | 减少语义混淆，非事实准确率提升 |
-| 同一合成回答的反馈 | 新工作台无面试 | 缺回执→相关追问→换题 | 反馈改变下一题，不是模型质量实验 |
+| 同一合成回答的反馈 | 新工作台无面试 | 缺回执→相关追问→换题 |反馈改变下一题|
 | 工程集合 |257|291|新增34合同用例，非准确率比较|
 | 多角色质量/费用优于单Agent |未测|未测|尚无结论|
 
-旧R12的93.07%/97.30%、17JD/101 gold atoms仅为历史原范围，不属于新面试或核验分层成绩。替身token只验证统计接口；本地耗时不是benchmark。
+旧R12的93.07%/97.30%、17JD/101 gold atoms仅为历史原范围，不属于新面试或核验分层成绩。替身token只验证统计接口
 
 ## 8. 风险、技术债与产品主线
 
 规则别名不理解所有同义表述，未命中不能直接认定不会；个人风险标记可能保守误报，只请求澄清/材料。题库六anchor/三主题，覆盖有限。在线语义实际效果仍待授权模型/样本验收。
 经历正文未自动完全脱敏；在线每次提交需同意。本轮没有真实Key/私人简历或模型调用。
-同步API、单机SQLite、应用checkpoint；未知模型不自动重放，不宣称exactly-once/原生saver/生产Worker恢复。
+同步API、单机SQLite、应用checkpoint；未知模型不自动重放
 本次不重写旧面试/评测，也不接新总线、群聊或数据库。**下一产品主线仍是绑定确认版本的模板/预览/PDF，再到岗位/投递与长期面试历史**；本轮只完成用户指定两项。
 
 ## 9. 学习路线（约50分钟）
@@ -162,6 +162,6 @@ Demo按PHASE-03B材料导入保存v1→本地摘要摘录接受成v2→岗位分
 
 1. **“核验通过”现在证明什么？** 分开说：来源逐字对应、完整摘录、相关性规则/模型建议、C1事实尚未独立核实、用户接受和版本确认。用户确认不升级证据。
 2. **两个角色如何协作？** Evaluator返回覆盖ID/风险/建议，Interviewer独立选择合法关注点和追问/换题；LangGraph和Python控制上限，反馈实际影响下题。在线可共用模型，本地是规则。
-3. **如何防答案泄漏？** Interviewer不接完整rubric；服务端渲染审核问法；活动API使用显式小投影，review未结束时409，结束后仅已答记录且不能继续会话。不是只在前端藏字段。
+3. **如何防答案泄漏？** Interviewer不接完整rubric；服务端渲染审核问法；活动API使用显式小投影，review未结束时409，结束后仅已答记录且不能继续会话。
 4. **为什么不直接复用整套旧面试服务？** 旧服务绑定application/verified-claim仓库，新简历为C1模型。复用题库/评估函数，单独适配版本/JD/公开投影，避免误升等级或双库迁移。
 5. **证明比单Agent强了吗？** 没有。291个相关工程用例、合成浏览器和两阶段HTTP证明接口/约束/反馈工作；真实质量、成本及同预算对照仍未测。

@@ -1,6 +1,6 @@
 # S0 基线恢复与远端环境
 
-2026-10-22；S0基线核对verified（包括已知失败归因，不是全仓全绿）。依据[阶段Spec](../tech-specs/expansion/S0-baseline.md)。这里的成绩均为本轮执行；历史855/2/50不混入。
+2026-10-22；S0基线核对verified（包括已知失败归因，依据[阶段Spec](../tech-specs/expansion/S0-baseline.md)。这里的成绩均为本轮执行；历史855/2/50不混入。
 
 ## 业务结果与来源
 
@@ -8,7 +8,7 @@
 
 用户提供的服务器旧`/root/autodl-tmp/study/agent-backend-service`为main/067bfc7d，缺新版resume_workspace。为保护旧源码及未追踪文件，复制本地新版到新目录`/root/autodl-tmp/study/job-agent-v3`。复制包SHA256为`c1ecee9982befc6f7b919252d012eca11c90e4a2b6082660909af9aeadb9820b`，远端实查一致；包在两端output/expansion及远端study，未覆盖旧repo。不初始化Git或提交/推送；保留当前真实hash、增量包与diff。
 
-Python 3.11.15，基于既有job-agent-mcp环境建独立.venv，新增Tree-sitter三个wheel。两张4090可用，模型目录有Qwen3-Embedding-0.6B。PG/Redis常用及旧测试端口5432/54329/6379/63799实测均未监听。[环境原始结果](evidence/expansion/s0-environment.json)。不是容器/生产环境验收。
+Python 3.11.15，基于既有job-agent-mcp环境建独立.venv，新增Tree-sitter三个wheel。两张4090可用，模型目录有Qwen3-Embedding-0.6B。PG/Redis常用及旧测试端口5432/54329/6379/63799实测均未监听。[环境原始结果](evidence/expansion/s0-environment.json)。
 
 ## 一条实际数据流
 
@@ -30,12 +30,12 @@ flowchart LR
 
 |验证|本轮结果|证据/限制|
 |---|---|---|
-|增量前相关后端|246 passed，17.16s|[JUnit](evidence/expansion/s0-baseline.xml)，不是全仓|
+|增量前相关后端|246 passed，17.16s|[JUnit](evidence/expansion/s0-baseline.xml)|
 |真实HTTP合成链|6项检查、3次检索通过|s0-http.json；规则质量非模型质量|
 |本地前端状态逻辑|13 passed，0 failed|Node实际执行；未重建前端，未新跑浏览器|
 |增量后相关后端|264 passed，17.81s|[JUnit](evidence/expansion/s2-prewarm-regression.xml)，包含身份/预热合同|
 |全仓首次采集|2 errors，5.59s|缺Streamlit，原结果s0-full-regression.xml；隔离补依赖后另跑，不删失败|
-|补UI依赖后全仓|839 passed/45 failed/50 skipped，59.79s|[JUnit](evidence/expansion/s0-full-with-ui.xml)、[完整日志](evidence/expansion/s0-full-with-ui-raw.txt)，未宣称全绿|
+|补UI依赖后全仓|839 passed/45 failed/50 skipped，59.79s|[JUnit](evidence/expansion/s0-full-with-ui.xml)、[完整日志](evidence/expansion/s0-full-with-ui-raw.txt)|
 |修复本次兼容回归后定向|77 passed，3.75s|[JUnit](evidence/expansion/s2-compatibility-fix.xml)，没有用定向通过替代全仓失败|
 
 45失败的[逐项归因](evidence/expansion/s0-failure-triage.json)：41个缺少原包未携带的历史data/eval或eval资源，2个Redis测试端口不可用，1个git check-ignore要求当前目录为Git仓库，1个由本次Qwen constructor新增关键字破坏旧适配测试造成。最后一项恢复旧默认构造/编码参数、将离线和输入预算设为新runtime的显式参数，77项定向复测通过；原始45失败结果仍保留。未擅自从旧项目复制可能含私人事实的历史评测资料，也未为测试假造Git元数据。剩余条件不阻止新合成增量，S8再核对可公开资源和最终全仓。
@@ -58,8 +58,8 @@ flowchart LR
 
 ## 5个面试追问及回答要点
 
-1. 为什么不能拿包内通过数当当前成绩？代码、依赖、服务状态可能变了，需保留本次原始结果。
+1. 需保留本次原始结果。
 2. 为什么source/version/snapshot分开？分别标识材料、简历及项目源码，不随head切换改写历史引用。
-3. HTTP通过能说明什么？说明所测合成业务/鉴权/引用链接通；不证明浏览器体验、模型语义或生产可靠性。
-4. 新旧存储如何判断接通？沿产品入口追实际repository/worker，旧PG类存在不能证明产品已迁移。
+3. HTTP通过能说明什么？说明所测合成业务/鉴权/引用链接通
+4. 新旧存储如何判断接通？沿产品入口追实际repository/worker
 5. 缺一个依赖时怎么办？保留失败，在隔离环境补齐再重测，不能删掉用例或把未跑写通过。

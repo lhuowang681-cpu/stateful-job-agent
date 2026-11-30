@@ -27,10 +27,10 @@ flowchart TD
 2. `api.py::create_resume_app`同实例给两条知识路径与RetrievalInterviewEngine；能力在鉴权接口下。默认无Embedding时旧规则与BM25不变。
 3. `code_rag.py::CodeRAGService.build`在事务外编码AST块，验证后经原publish_guard把chunks/edges/vectors在同SQLite事务发布。编码失败保留旧发布；过期attempt不能发布。替代“发布chunks后另一个事务写vectors”会产生半发布，未选。
 4. 正式本地后端require_prebuilt，当前manifest没有向量时dense报409需重建，hybrid明确BM25降级；不会在在线请求隐藏全量源码编码。旧显式legacy适配仍保留lazy兼容，但不能作为正式预热证据。
-5. `public_knowledge.py::PublicKnowledgeService.prewarm`启动构建doc/question向量，不含rubric。语料变更/未预热的过滤子集明确降级，管理员可调用prewarm，新启动也可重建。目前为小语料内存缓存，不宣称跨重启持久公共向量。
+5. `public_knowledge.py::PublicKnowledgeService.prewarm`启动构建doc/question向量，不含rubric。语料变更/未预热的过滤子集明确降级，管理员可调用prewarm，新启动也可重建。目前为小语料内存缓存
 6. 检索trace记录两路候选ID、融合ID、最终引用ID、manifest和预算；rerank_applied=false。当前只是最小Trace，尚无完整S8事件/用量合同。
 
-备选引入新向量库暂不选，当前InMemoryVectorIndex余弦及既有RRF足以验证接通。模型计算同步、batch 8，输入/候选有上限；没有宣称可强制中断GPU推理或硬超时。默认回滚只需关闭EMBEDDING，旧来源、版本和审批不变。
+备选引入新向量库暂不选，当前InMemoryVectorIndex余弦及既有RRF足以验证接通。模型计算同步、batch 8，输入/候选有上限；默认回滚只需关闭EMBEDDING，旧来源、版本和审批不变。
 
 ## 实测与公平解释
 
@@ -43,13 +43,13 @@ flowchart TD
 - 最新[真实面试工具pilot](evidence/expansion/s2-qwen-interview.json)进一步走项目面试code_search和岗位面试question_search，并正常结束会话：7流程检查/7检索/2面试入口通过，公共题引用retrieval_method=hybrid。模型仅用于Embedding，面试提问仍规则路径，未评价真实生成模型质量。
 - 扩大全仓发现Qwen constructor关键字破坏旧默认适配测试；已恢复旧默认调用参数，将local_files_only/1024token/batch8改为正式runtime显式配置。未改掉旧测试；[兼容性及新增合同77项](evidence/expansion/s2-compatibility-fix.xml)通过3.75s，真实GPU/HTTP面试pilot随后再验通过。
 
-实际调整：第一pilot在get_sentence_embedding_dimension出现弃用警告，按已安装源码API使用新接口并保留兼容分支。代码审查发现公共面试工具默认bm25会绕过已注入的dense，因此将默认方法移到service统一选择，再加启动预热。最初cache只保留一个kind会挤掉另一个kind，改成上限4个身份条目，覆盖双kind预热测试。后两项是开发中发现的设计不足，不冒充生产事故。
+实际调整：第一pilot在get_sentence_embedding_dimension出现弃用警告，按已安装源码API使用新接口并保留兼容分支。代码审查发现公共面试工具默认bm25会绕过已注入的dense，因此将默认方法移到service统一选择，再加启动预热。最初cache只保留一个kind会挤掉另一个kind，改成上限4个身份条目，覆盖双kind预热测试。后两项是开发中发现的设计不足
 
 ## 复现与未完成
 
 远端新目录：`HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 .venv/bin/python scripts/expansion_baseline.py --model-path /root/autodl-tmp/new_idea/oasis_streaming_agent_v01/models/Qwen3-Embedding-0.6B --device cuda:0 --output docs/devlog/evidence/expansion/s2-qwen-prewarm.json`。
 
-上述是子增量1/2当时结果；重排/开发对照的后续真实结果见下节。人工语义gold待核，无泛化质量结论。PG/Redis尚未接通；本次仍SQLite同库发布，不是PG产品切片完成。
+上述是子增量1/2当时结果；重排/开发对照的后续真实结果见下节。人工语义gold待核，无泛化质量结论。PG/Redis尚未接通；本次仍SQLite同库发布
 
 ## 30分钟导读与5追问
 
@@ -83,12 +83,12 @@ flowchart TD
 
 - 首批重排/预算/接线/既有面试等105项通过7.85s。新增操作失败合同后扩大相关回归首次305通过/1失败，原因是先前身份测试在按随机snapshot生成的chunk_id排序后盲改第一个chunk；碰到README时return→RETURN是空操作。修成明确选取含return的输入并断言确有变化，保留[失败JUnit](evidence/expansion/s2-final-related-failed.xml)和原始日志，未削弱身份断言。后续[306项相关回归](evidence/expansion/s2-final-related-v2.xml)通过17.76s。
 - [真实重排HTTP](evidence/expansion/s2-rerank-http.json)：代码hybrid/code_aware、公共hybrid有rerank_applied=true且无错误，7流程检查/7查询/2面试入口通过，岗位面试question_search的引用method=hybrid_rerank。代码精确符号仍优先，不能因为启用重排就声称每个最终引用都由重排挑出。
-- [两个独立真实模型进程](evidence/expansion/s2-dense-restart.json)：先构建SQLite向量，第二进程重新加载Qwen、禁止文档重编码，strict Dense仍命中且manifest相同；实际持久文档向量和query的L2范数容差1e-4通过。不是只用替身证明重启。
+- [两个独立真实模型进程](evidence/expansion/s2-dense-restart.json)：先构建SQLite向量，第二进程重新加载Qwen、禁止文档重编码，strict Dense仍命中且manifest相同；实际持久文档向量和query的L2范数容差1e-4通过。
 - 开发集4题/24调用pilot成功后才扩20dev，独立12test未评分；生成答案/支持分数均null。每个方法重复3次，原始排名/引用/trace/时延均保留。
 
 ### 开发诊断结果及边界
 
-第一份A—F[原始结果](evidence/expansion/s2-dev-v1.json)共306次调用/0错误。A—D各20题（17可回答、3无答案），E/F只用11代码题（8可回答）。相同固定AST块、候选和K=5；受控已知语料域来自数据标注，不是自动路由评测。指标按每题第一次试验计算，时延取3次调用的中位数。
+第一份A—F[原始结果](evidence/expansion/s2-dev-v1.json)共306次调用/0错误。A—D各20题（17可回答、3无答案），E/F只用11代码题（8可回答）。相同固定AST块、候选和K=5；受控已知语料域来自数据标注，指标按每题第一次试验计算，时延取3次调用的中位数。
 
 |方法|可回答题分母|Hit@1|Hit@5|gold-span Recall@5|MRR@5|调用p50 ms|
 |---|---:|---:|---:|---:|---:|---:|
@@ -99,9 +99,9 @@ flowchart TD
 |E code_aware无关系|8|.2500|.7500|.6250|.4792|47.4240|
 |F E+关系|8|.2500|.7500|.6250|.4167|47.5060|
 
-该开发诊断里Dense与Hybrid相同；重排只改善首位/MRR，未提高top5覆盖；关系未增覆盖且MRR下降，负结果保留。样本小、语料很小（有top5天花板）、题目为AI候选且人工0，不能宣传生产语义提升或统计显著性。无答案仅记“检索到了上下文”，没有生成答案，不能把它叫幻觉率。
+该开发诊断里Dense与Hybrid相同；重排只改善首位/MRR，未提高top5覆盖；关系未增覆盖且MRR下降，负结果保留。样本小、语料很小（有top5天花板）、题目为AI候选且人工0，无答案仅记“检索到了上下文”，没有生成答案，不能把它叫幻觉率。
 
-失败定位：部分gold是包含import的完整文件，AST函数片段不足以包含整段gold，回忆式文件命中不等于严格span支持。没有改gold来凑分。另加G flat BM25与A AST BM25隔离切块；第二份完整结果另存s2-dev-v2.json，保持第一份负结果。人工复核应判断gold范围是否必要，不能先改标签再只报告新分数。
+失败定位：部分gold是包含import的完整文件，AST函数片段不足以包含整段gold，没有改gold来凑分。另加G flat BM25与A AST BM25隔离切块；第二份完整结果另存s2-dev-v2.json，保持第一份负结果。人工复核应判断gold范围是否必要，不能先改标签再只报告新分数。
 
 追加[第二份A—G完整结果](evidence/expansion/s2-dev-v2.json)：339次调用/0错误，模型加载与hash10581.594ms，总24178.146ms。A—F上述机械指标保持相同；同一8个可回答代码题上A AST BM25的gold-span Recall@5=.1250、MRR=.0417，G flat BM25为.3750/.2917。说明完整文件的gold与函数块定位合同存在实质差别，不能将不同块范围混着归因给融合器。此次仅开发诊断，不据此强改产品默认或声称flat普遍优于AST。
 

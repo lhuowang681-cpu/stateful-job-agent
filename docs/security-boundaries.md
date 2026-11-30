@@ -13,13 +13,13 @@ metadata，不包含 Authorization header、完整简历或原始模型响应。
 
 ## CareerStore 与 legacy migration
 
-- SQLite 位于本地 output root，不是共享服务或生产数据库；
+- SQLite 位于本地 output root
 - legacy session/tracker 只读迁移，不覆盖、不删除源文件；
 - source hash 保证幂等；无法确定公司归属的记录进入待整理，不静默猜测；
 - 状态更新和 event append 在同一 transaction 中完成，失败 rollback；
 - artifact 表只存链接与 hash，不把私人正文复制进数据库。
 
-这能提供本地一致性和审计，不代表分布式 ACID、备份恢复、访问控制或数据删除证明。
+这能提供本地一致性和审计
 
 ## Evidence 与 Interview 数据流
 
@@ -42,10 +42,9 @@ metadata，不包含 Authorization header、完整简历或原始模型响应。
 - schema/Guard repair 有限，仍不合法则 fail closed；
 - 原子写入与 last-known-good 防止半成品覆盖；
 - 非幂等动作在 checkpoint 前崩溃时进入 uncertain outcome，不盲目重放；
-- cooperative timeout 依赖 handler 配合 deadline，不能当作不可抢占的硬超时。
+- cooperative timeout 依赖 handler 配合 deadline
 
 ## 不作的承诺
 
-项目不能证明完整的 prompt-injection 防护、生产级 secret management、跨租户隔离、真实平台
 合规、线上高并发、HA、自动投递幂等或招聘效果。产品化前仍需 provider OAuth、KMS、访问
 控制、审计日志、队列/outbox、receipt reconciliation、备份、限流、监控和独立安全评估。

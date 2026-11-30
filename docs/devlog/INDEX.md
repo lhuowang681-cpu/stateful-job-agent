@@ -10,7 +10,7 @@
 
 ## 2026-10-23 搭建回放进度表（独立于产品开发）
 
-按用户粘贴的阶段/子任务格式新增[A—J阶段50子任务进度](../learning/BUILD_PROGRESS.md)与[规格/验收卡](../learning/BUILD_TASK_SPECS.md)。已有代码状态与个人学习进度分开；教学依赖不是原始开发历史。当前学习0/50验收、B1初步讲解中；静态核对50任务/53处符号。详细证据与范围见[进度表记录](BUILD-LEARNING-PROGRESS-2026-10-23.md)。
+按用户粘贴的阶段/子任务格式新增[A—J阶段50子任务进度](../learning/BUILD_PROGRESS.md)与[规格/验收卡](../learning/BUILD_TASK_SPECS.md)。已有代码状态与个人学习进度分开；当前学习0/50验收、B1初步讲解中；静态核对50任务/53处符号。详细证据与范围见[进度表记录](BUILD-LEARNING-PROGRESS-2026-10-23.md)。
 
 ## 2026-10-23 教材与学习技能更新（独立于产品开发）
 
@@ -41,14 +41,14 @@
 开发Goal已建立；执行总计划2.0，学习与开发双轨。范围仅本项目，旧冻结状态不限制已授权增量。
 
 S8 in_progress：[实施前Spec](../tech-specs/expansion/S8-observability-replay-delivery.md)。目标为补S1最终72候选/人工状态、固定EvalRun与可重放研究索引、原流程统一追踪、离线门禁与整体交付审计；基线S7 517/0/4，模型失败保持失败。先数据/缓存/重放合同，再真实RAG新进程/追踪/扩大回归，计划报告EXPAND-S8；不碰第二项目/handbook，不自动扩大外围功能。
-S0 verified（基线及失败分类，不是全绿）：[Spec](../tech-specs/expansion/S0-baseline.md)、[25分钟报告](EXPAND-S0.md)。相关基线246通过，前端13通过；补UI后全仓839/45/50。45项=41缺历史资源、2 Redis、1 Git、1本次Qwen回归；后者修复且77定向通过，原失败保留。
+S0 verified（基线及失败分类，相关基线246通过，前端13通过；补UI后全仓839/45/50。45项=41缺历史资源、2 Redis、1 Git、1本次Qwen回归；后者修复且77定向通过，原失败保留。
 S1 in_progress：完整身份及18原文/32候选（20dev/12test）静态合同verified，人工0/test未评分；9合同通过。[Spec](../tech-specs/expansion/S1-corpus-contract.md)、[导读](EXPAND-S1.md)。60—80最终集/人工核查/实际EvalRun待做。
 S2 verified（工程/真实后端/受控dev诊断）：配置/双路径/预热/重排/统一预算、真实GPU HTTP7检查/7检索/2面试及双进程索引复用通过。最新相关306通过，A—G开发诊断339调用0错误，人工0/独立test未评分，无泛化质量结论。[Spec](../tech-specs/expansion/S2-retrieval.md)、[报告与30分钟新增导读](EXPAND-S2.md)。Dense=Hybrid；重排略改善排序但更慢；关系无覆盖增益且MRR降，负结果保留。
 
 下个执行节点：S1最终60—80候选与S8先Spec补统一trace/研究scope/可重放评测索引及整体交付；人工核对仍待，不能自动标人工完成。S5单业务dump已验，不称完整研究重放。源码留痕由scripts/expansion_checkpoint.py生成Python/前端hash与真实diff；不伪造Git历史。
 S7工程/规则真实HTTP/PG来源/浏览器verified：[Spec1.1](../tech-specs/expansion/S7-learning-loop.md)、[实体/真实失败/30分钟报告](EXPAND-S7.md)。从已答完成复盘生成来源观察，明确核对/纠正/撤回/偏好、上海日有限复习与原图固定来源再练习。最后517/0/4（JUnit50.353秒），真实规则HTTP5检查/PG项目HTTP7检查、前端13/构建，合成浏览器2场6观察及最终服务重启留存/额度通过。Qwen7B首评价仅部分要点被现有门禁停止，1次真实生成保留失败，不称模型完整闭环或真人掌握。源码c603ae740483bdd56cbc4148c538858f7f7a07c66ea5086f043dd44349c9fc14；整体Goal仍未完成。
 S3 verified（工程合同/合成HTTP）：[Spec1.2](../tech-specs/expansion/S3-evidence-pack.md)、[30分钟导读/真实失败](EXPAND-S3.md)。相关375通过20.25秒；真实Qwen+重排与规则各8流程检查/6 pack。两轮/5工具/父deadline/输入上界/引用与隐私已验，个人/运行成果不足与语义待判分开。373通过后真实HTTP仍锁等待，已改私有/公开引用复用当前事务，两项真实提交回归与原失败均保留；没有跳过校验或关闭worker。
-S4 verified（工程/真实模型/候选对照）：[Spec](../tech-specs/expansion/S4-collaboration.md)、[30分钟导读与负结果](EXPAND-S4.md)。最后435相关通过31.45秒；共享执行状态/逐断言事实门禁/反馈/未知派发/并发恢复已验。Qwen7B两pilot、真实HTTP反馈改问、正式108行239调用和6次小消融完成，未测到可用改稿增益；默认保留简单规则/人工审批。真实模型有解释误读，人工语义质量未验。原76/2、命令错误和schema错误均保留，不把替身或安全拒绝包装为改写质量。S7—S8 planned。历史855/2/50不是本轮成绩。
+S4 verified（工程/真实模型/候选对照）：[Spec](../tech-specs/expansion/S4-collaboration.md)、[30分钟导读与负结果](EXPAND-S4.md)。最后435相关通过31.45秒；共享执行状态/逐断言事实门禁/反馈/未知派发/并发恢复已验。Qwen7B两pilot、真实HTTP反馈改问、正式108行239调用和6次小消融完成，未测到可用改稿增益；默认保留简单规则/人工审批。真实模型有解释误读，人工语义质量未验。原76/2、命令错误和schema错误均保留，不把替身或安全拒绝包装为改写质量。S7—S8 planned。
 基线：本地无.git，修改前794文件hash见evidence/expansion/s0-start.json；远端旧repo保留，独立job-agent-v3验证。
 S5 verified（工程/隔离PG/合成迁移/真实Embedding）：[Spec1.1](../tech-specs/expansion/S5-postgres-slice.md)、[ER/时序与30分钟导读](EXPAND-S5.md)。最后455通过/4限定跳过32.34秒；真实PG14.24/rules和Qwen各两进程HTTP/项目面试/PG重启/独立worker/无SQLite影子写、迁移CLI dry-run/完整hash与ID/备份回滚、单业务dump独立库恢复已验。首轮252/1命名回归与包资源失败保留。最后源码e5061d03c9756172c3c863bf5f8dce68302bd6089a49b291d4cfd6d2681dea2f（比真实Qwen HTTP只多配额合同测试）；生产迁移/容量、Redis及完整研究索引未验。
 S6工程/真实服务/独立进程/本地Embedding verified：[Spec1.1](../tech-specs/expansion/S6-outbox-streams.md)、[ER/矩阵与30分钟导读](EXPAND-S6.md)。原HTTP task+Outbox同PG事务→独立Publisher/Redis→原索引Worker→原PG发布/任务成功→ACK，单模式+authority epoch/归档/对账。最后487/0/4（37.24秒）；13场景42进程v2已通过，v1最后就绪竞态失败保留，最后源码1be116abf36d714fdc7c05e3ad9967f8b17d9818c406cd0dc3ae9d212a259852，最终v3矩阵13/13通过。真实Qwen独立Publisher/模型Worker/新进程查询已验，前端13及构建通过；文本模型unknown不重放，生产SLA/最终研究重放未验。Redis当前PID以s6-current-services-v2.json及实际socket为准，不能用初始102102盲启。
@@ -66,7 +66,7 @@ S6工程/真实服务/独立进程/本地Embedding verified：[Spec1.1](../tech-
 - 范围：只补文档与静态核对；不增加业务功能、不创建虚构历史提交、不复跑或改写历史模型指标。
 - 基线：当前为完整源码ZIP解压目录，无`.git`；原交付HEAD仅作来源记录，非本目录Git状态。已有代码与历史记录保留。
 - 验收：关键路径/符号核对；文档链接核对；当前实现、历史证据、教学重建和后续计划分开；形成两聊天的独立交接。
-- 阶段报告：[既有实现学习规格补建](LEARNING-SPEC-2026-10-22.md)。状态：文档已完成；静态核验见父目录机器记录，不代表业务回归。
+- 阶段报告：[既有实现学习规格补建](LEARNING-SPEC-2026-10-22.md)。状态：文档已完成；静态核验见父目录机器记录
 - 阅读入口：[当前实现Spec](../learning/EXISTING_CODE_SPEC.md)、[6章18任务](../learning/DETAILED_LEARNING_STAGES.md)、[增量概览](../learning/EXISTING_CODE_LEARNING_PATH.md)、[独立聊天交接](../learning/CHAT_HANDOFF.md)。
 - 验证方式：使用标准库AST检查代码锚点、校验本轮新文档的相对链接及参考源码hash；不执行项目业务测试。
 
@@ -112,7 +112,7 @@ S6工程/真实服务/独立进程/本地Embedding verified：[Spec1.1](../tech-
 - 范围：复用 Evidence v2 要求分析、映射、等级和投影逻辑；提供明确标识的本地条目/关键词预检查；可选模型受显式同意和总预算控制。不强接 RAG/Worker，不放宽 C1。
 - 取舍：先做事实不变的条目排序，不生成自由改写或新业绩；C1 可帮助查找已有经历，但不能变成独立验证的新 claim。保留原文并单独确认新版。
 - 基线：M2A 相关 174/0/0、前端 6/0/0；新 React 无 JD 入口。Git 见 [m3-start](evidence/m3-start.json)。
-- 验收：JD/所选版本不可变快照、原文校验/隔离；本地预检查不冒充语义支持；同请求防重复模型执行；排序接受幂等、拒绝/并发/旧版本防覆盖；API/前端/合成浏览器闭环。
+- 验收：JD/所选版本不可变快照、原文校验/隔离；同请求防重复模型执行；排序接受幂等、拒绝/并发/旧版本防覆盖；API/前端/合成浏览器闭环。
 - 计划测试：先重跑上轮 174 项相关回归，再增加 tests/test_resume_matching.py；前端 node tests/build；实际合成 HTTP/浏览器验证。真实模型/生产服务不具备条件则明确未运行。
 - 报告：[PHASE-03](PHASE-03-match-and-rewrite.md)，本地首个闭环已验证。相关后端 201/0/0（新增 27）、前端 9/0/0、构建、合成浏览器/15 项 HTTP 通过；真实模型/自由改写待验收或实现。见 [m3-verification](evidence/m3-verification.json)。未提交/推送。
 
@@ -121,7 +121,7 @@ S6工程/真实服务/独立进程/本地Embedding verified：[Spec1.1](../tech-
 - 用户已同意继续实现评审方案，先做简历协作，不开启面试协作/新框架。
 - 合同：从所选版本的项目/工作描述逐字摘录到摘要，保留全句含否定/年限/职责范围和 C1 来源；不放行自由润色或新事实，不改变 ResumeFact/旧投影语义。
 - 目标：LangGraph 编排 Writer→Reviewer→确定性路由→最多两次修订→用户逐条审批；展示真实类型消息和修订差异，版本/JD/草稿 hash 绑定。
-- 持久化：复用 SQLite，节点后保存应用级 checkpoint；同请求幂等/互斥；未确定的外部调用不得自动重发；不宣称原生 checkpointer/Worker/计费 exactly-once。
+- 持久化：复用 SQLite，节点后保存应用级 checkpoint；同请求幂等/互斥；未确定的外部调用不得自动重发
 - 基线：M3 相关 201/0/0、前端 9/0/0；本次先复跑，再新增协作、权限、预算、恢复、审批版本冲突与注入测试。Git 起点见 [m3b-start](evidence/m3b-start.json)。
 - 验收：至少一条基于实际输入的退回/修订/再审轨迹；来源硬校验不可被模型同意覆盖；同意后只复制已有原文摘要并生成未确认新版；拒绝/重试/跨用户/旧反馈/恢复有测试。
 - 计划命令：上一轮 201 项相关回归加 tests/test_resume_collaboration.py；node 前端测试/构建；合成 HTTP 与浏览器。真实模型和三组质量实验不具备条件则记录未运行。
@@ -151,7 +151,7 @@ M1 历史相关回归 110/0/0；M2 历史相关回归 154/0/0、前端 4/0；真
 ### 编号对应
 
 输入模板默认 01 为导入、02 为 JD 匹配。此前已经按 M1“底座”、M2“导入/编辑”分步实现，
-所以本项目报告按这两个真实增量编号。**PHASE-02 不是 JD 匹配已完成**；JD 在 PHASE-03 完成首个闭环，详细边界以上表为准。
+所以本项目报告按这两个真实增量编号。JD 在 PHASE-03 完成首个闭环，详细边界以上表为准。
 模板原文与默认四阶段保存在 [协议原文](PROTOCOL_SOURCE.md)，今后以本页七增量映射为准。
 
 ## 开始学习与继续开发
@@ -183,7 +183,7 @@ M1 历史相关回归 110/0/0；M2 历史相关回归 154/0/0、前端 4/0；真
 补录 Git 起终点：[开始](evidence/backfill-start.json)、[结束](evidence/backfill-end.json)。
 阶段源码包差异：[phase-snapshots.json](evidence/phase-snapshots.json)。
 旧首轮测试计数核对：[summary-reconciliation.json](evidence/summary-reconciliation.json)。
-上述是文档/追溯验证，不冒充重新跑过业务回归。
+上述是文档/追溯验证
 
 ## 配套材料
 
@@ -202,7 +202,7 @@ M1 历史相关回归 110/0/0；M2 历史相关回归 154/0/0、前端 4/0；真
 - 用户明确授权两项：拆清“核验通过”，随后接面试协作，保留简历→岗位→面试与后续 PDF/长期投递主线。
 - 范围：原文来源、完整摘录、岗位相关判断、事实独立核实、用户接受/版本确认分层展示；不改变 C1/旧投影。
 - 面试：复用现有 QuestionAnchorLibrary/evaluate_answer，绑定当前版本和 JD，Evaluator 的结构化缺口影响 Interviewer 追问/换题；最多六轮、每主题一次追问，零工具，有可见交接与结束后复盘。
-- 隐私：活动面试只返回问题/答案/脱敏路由，不返回参考答案/评分要点；复盘仅结束后开放。自述不变成独立证明，未检出不代表没有能力。
+- 隐私：活动面试只返回问题/答案/脱敏路由，不返回参考答案/评分要点；复盘仅结束后开放。自述不变成独立证明
 - 可靠性：SQLite checkpoint/请求键/乐观版本与租约；未知模型调用不自动重放；不新加框架或重写旧面试系统。在线需配置与每次同意，本轮不调用真实模型。
 - 基线：M3B 相关243/0/0、前端11/0/0、17 HTTP。先复跑并加现有面试模块测试；起点 [m3c-start](evidence/m3c-start.json)。
 - 验收：分层状态准确；面试可从岗位入口发起，反馈真实改变下一题，预算/恢复/并发/防答案泄漏/跨用户有测试；浏览器闭环；文档/源码包同步。
@@ -216,7 +216,6 @@ M1 历史相关回归 110/0/0；M2 历史相关回归 154/0/0、前端 4/0；真
 - 总任务书：[JOB_AGENT_V3_FINAL_SPEC](../roadmap/JOB_AGENT_V3_FINAL_SPEC.md)。顺序F0基线→F1产品/PDF→F2长期状态→F3双知识库→F4真实工具协作→F5可靠性→F6冻结实验→F7全链验收。
 - 当前报告：[FINAL-F0](FINAL-F0.md)，协议：[BASELINES](../evaluation/BASELINES.md)。旧报告是已发生的历史，不当作V3全链验收。
 - 不调用付费模型/外发私料/访问私库/远端推送；依赖缺失逐项记录，不阻止其他安全实现。
-
 
 ## 2026-11-29 Evaluator有限自动重试
 

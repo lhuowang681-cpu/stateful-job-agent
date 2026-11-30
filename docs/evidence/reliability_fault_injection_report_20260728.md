@@ -16,7 +16,7 @@
 - `10 / 10` 个 applicable cases 得到证明
 
 这里的 `case_proof_rate = 1.0` 和 `assertion_proof_rate = 1.0`
-只描述确定性 fixture 合同，不是生产故障概率、SLA、真实招聘效果或 LLM
+只描述确定性 fixture 合同
 语义质量指标。
 
 唯一 `NOT_PROVEN` 是：
@@ -45,7 +45,7 @@ action runtime 没有把实际 schema/format repair 次数传入这个预算计�
 - 没有读取 credential 文件，没有调用真实 API，也没有网络依赖。
 - 没有修改现有 Guard、budget 默认值或 production action 架构。
 - `ProviderTimeoutError` / `ProviderRateLimitError` 两个 UI case 在 operation
-  边界注入，证明错误分类和 last-known-good containment，不声称完成了真实网络
+  边界注入，证明错误分类和 last-known-good containment
   端到端验证。
 - `unhandled_traceback = false` 的结论只覆盖本证据包执行到的组件/UI action
   边界。
@@ -97,7 +97,7 @@ Atomic batch case 在第二次 `os.replace` 抛出 `OSError`，并额外验证
   `session_state.json` 保持不变。
 - Mock Evaluation 连续两次返回 schema-valid 但引用未知 evidence ID 的结果：
   两次 provider attempt 后以 `unknown_evidence_id` 失败；
-  `schema_repair_count = 0`，说明失败来自 deterministic Guard，而不是把 Guard
+  `schema_repair_count = 0`，说明失败来自 deterministic Guard
   失败改写成 Schema 成功。
 - 两类失败解除后都能重新生成 evaluation，并将 run status 更新为
   `ai_complete`。
@@ -130,7 +130,7 @@ limit 后继续；但它没有 action checkpoint 集成，因此不能用来填�
 - 所有 10 个 applicable cases 都没有未处理 traceback。
 - 7 个产生 UI diagnostic 的 failure cases 中，合成 Key、合成本地私有路径和
   raw/parsed provider 内容均未出现在 user message 或 diagnostic。
-- 这只能证明当前自动化覆盖到的 sanitized boundary，不能外推为全仓库
+- 这只能证明当前自动化覆盖到的 sanitized boundary
   credential 安全审计。
 
 ## 可复制命令
@@ -192,7 +192,7 @@ case 在第二次 `os.replace` 注入 `OSError`。测试同时记录 protected a
 
 这两个 case 都得到 PASS：失败后的 SHA-256 与上一成功版本完全一致，分别返回稳定的
 `schema_error` 和 `artifact_write_error`，没有未处理 traceback；解除故障后的重试
-成功。这个结果证明本地事务边界的 fault containment，不证明生产分布式事务或 SLA。
+成功。这个结果证明本地事务边界的 fault containment
 
 ## STAR 故障故事草稿 2：Budget exceeded 后 checkpoint 恢复
 
@@ -227,8 +227,6 @@ recovery model context，checkpoint 只在完成后删除。该结果不包含�
 
 - action runtime 中的真实 schema/format repair 次数尚未接入
   `AgentBudget.format_repairs` 与 checkpoint。
-
-本证据包不证明：
 
 - LLM evaluation 准确率；
 - Evidence Mapping 语义质量；

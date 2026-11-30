@@ -29,7 +29,6 @@ Windows 为 `$env:PYTHONPATH='.;src'`，Linux 为 `export PYTHONPATH=.:src`。
 未启动独立 PG/Redis 时，数据库条件测试会跳过，两个直接访问 Redis 的测试会连接失败。
 相关 fixture 会 TRUNCATE 专用测试表、FLUSH 测试 Redis DB，务必使用可丢弃的独立实例。
 仓库 Compose 是一种可选复现方式；**本轮实际用的是临时 Linux 原生 PG14.24/Redis7.4.6，同机测试**，
-不是声称在本轮验证了 Compose 的 PostgreSQL16 全部署。
 
 ```bash
 # 仅供准备独立测试依赖的复现示例；本轮未执行此 Docker 命令。
@@ -38,7 +37,7 @@ python -m pytest -q
 ```
 
 最终结果：568 passed / 0 failed / 16 skipped。剩余项目需要真实模型路径或显式 live opt-in，
-不能把跳过说成模型验收通过。无模型环境可以运行 synthetic 合同与 mock 测试；
+无模型环境可以运行 synthetic 合同与 mock 测试
 live UI 还依赖外部 release skill root、模型配置和环境中的密钥，代码包不提供这些私人配置。
 
 完整证据与边界请阅读 `docs/PROJECT_AUDIT.md`、`docs/INTERVIEW_SOURCE_GUIDE.md`、

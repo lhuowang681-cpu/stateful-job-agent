@@ -8,8 +8,8 @@ CPU工程：`python -m pip install -e ".[dev,workbench]"`；`python scripts/expa
 
 真实检索研究包含`research/f2-new16-index-v1/`和F4纯源固定索引。它们是本项目内部源码，未声明公开授权。不要上传未知服务或执行导入源码。新16正式预约已消耗，重放/诊断必须明确为已见，不删除预约伪装新留出，也不修改原gold。原始528行、标签/锁和后补默认诊断在`docs/devlog/evidence/rag-round3-20261023/`。
 
-F4只支持现有离线权重：设置`JOB_AGENT_WORKSPACE_EMBEDDING=local_qwen`及本机Embedding路径/device；可选显式本地reranker路径/device。`HF_HUB_OFFLINE=1`、`TRANSFORMERS_OFFLINE=1`。7B在GPU0、Embedding与重排在GPU1，原远端两卡各24GiB；模型不随包分发，不隐式下载。模型路径/权重hash在model-identity.json，不是API凭据。
+F4只支持现有离线权重：设置`JOB_AGENT_WORKSPACE_EMBEDDING=local_qwen`及本机Embedding路径/device；可选显式本地reranker路径/device。`HF_HUB_OFFLINE=1`、`TRANSFORMERS_OFFLINE=1`。7B在GPU0、Embedding与重排在GPU1，原远端两卡各24GiB；模型不随包分发，不隐式下载。模型路径/权重hash在model-identity.json
 
-`python scripts/rag_round3_joint.py prepare --source-git <实际提交> --bundle output/new-fixed-source`创建纯源索引；`... pilot --bundle output/new-fixed-source --output output/new-pilot`运行三例。正式10场在脚本里固定；每个bundle父目录持久40尝试总上限，包含失败，正式结果已见，不可称新泛化验收。不要覆盖原报告、降低门禁或无限调试模型。API的同意字段是合成人设操作，不替代真人云端授权；本轮付费/云端调用0。
+`python scripts/rag_round3_joint.py prepare --source-git <实际提交> --bundle output/new-fixed-source`创建纯源索引；`... pilot --bundle output/new-fixed-source --output output/new-pilot`运行三例。正式10场在脚本里固定；每个bundle父目录持久40尝试总上限，包含失败，正式结果已见，不可称新泛化验收。不要覆盖原报告、降低门禁或无限调试模型。API的同意字段是合成人设操作，本轮付费/云端调用0。
 
 真实联合是否通过、失败案例、完整学习例的引用身份和实际次数见F4报告；人工支持关系/教学效果仍未核。第三轮包hash、CRC、解压/安装/HTTP/离线门禁证据在交付目录verification.json，不能仅看ZIP成功就说业务通过。

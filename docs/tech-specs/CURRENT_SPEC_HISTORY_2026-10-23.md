@@ -4,13 +4,13 @@
 
 2026-10-23最终回归补录：相关612/0/4，离线583/0/33与正阈值门禁通过；全仓1024/44/54（41旧资源/2旧Redis端口/1无Git），四演示和12场景恢复已过。研究/Trace工程已验，最终三包解压启动检查进行中。人工由用户延期仍0；旧段落中的“测试运行中/未评分”以此及EXPAND-S8最新数据为准。
 
-文档版本：0.9。日期：2026-10-23。该版本号描述文档版本，不是业务软件发布版本。
+文档版本：0.9。日期：2026-10-23。该版本号描述文档版本
 
 ## 最新S8增量（交付检查中）
 
 固定26原文/72 AI候选（36dev/36test）已冻结，人工核对由用户明确延期、仍0。补Markdown标题/段落结构块和超预算片段标记，索引chunks-3-markdown-1使旧索引提示重建。真实Qwen/CrossEncoder A—G、每split630调用无错误；冻结配置后独立test一次评分，生成回答/语义支持不从检索分数推出。dev/test分别新目录新模型进程210组合重放，引用和候选顺序一致，文档编码0。四项开发BM25正阈值离线门禁已过，多证据0基线明确仅观察。
 
-原SharedRunState/Harness/Tools/EvidencePack/PG任务事件通过三个认证GET路径导出统一JSON/JSONL，ID/hash白名单、old time unknown、根汇总不加子调用；改写导出关闭恢复写入，只有只读检查器。ACK明确反例与否定对照、来源观察/纠正/原图再练习已验，仍标有限确定性规则。详见[EXPAND-S8](../devlog/EXPAND-S8.md)、[消费合同](../evaluation/expansion/TRACE_CONSUMER.md)。完整相关/全仓诊断及解包启动正在验证；总Goal尚未完成。下方S7/更早统计为各阶段历史证据，不替代S8最终结果。
+原SharedRunState/Harness/Tools/EvidencePack/PG任务事件通过三个认证GET路径导出统一JSON/JSONL，ID/hash白名单、old time unknown、根汇总不加子调用；改写导出关闭恢复写入，只有只读检查器。ACK明确反例与否定对照、来源观察/纠正/原图再练习已验，仍标有限确定性规则。详见[EXPAND-S8](../devlog/EXPAND-S8.md)、[消费合同](../evaluation/expansion/TRACE_CONSUMER.md)。完整相关/全仓诊断及解包启动正在验证；总Goal尚未完成。下方S7/更早统计为各阶段历史证据
 
 ## 最新来源学习闭环（S7）
 
@@ -20,7 +20,7 @@ CAS/请求键控制确认、纠正、暂停、安排、复核、删除及撤回�
 
 再次练习同事务复用原start与图：原题面/focus/完整rubric/固定引用、新题ID和空历史，活动页面不挂载旧回答区；学习身份进入请求/执行绑定，旧hash兼容。只有记录条件相同才给参考比较，纠正/撤回/条件变化不比较。模型同意/可用性/预算/unknown不重放原门禁保留。
 
-最后517相关通过/4既有限定跳过；真实规则HTTP5检查、PG项目HTTP7检查、合成浏览器2场6观察/纠正/暂停/撤回/偏好/重启留存已验，前端13及生产构建通过。真实Qwen7B首评价只给部分要点，完整性门禁停止；不是模型学习闭环成功或教学质量证据。[Spec1.1](expansion/S7-learning-loop.md)、[实体/失败/30分钟报告](../devlog/EXPAND-S7.md)。S1最终候选/人工与S8仍待，整体Goal未完成。
+最后517相关通过/4既有限定跳过；真实规则HTTP5检查、PG项目HTTP7检查、合成浏览器2场6观察/纠正/暂停/撤回/偏好/重启留存已验，前端13及生产构建通过。真实Qwen7B首评价只给部分要点，完整性门禁停止；[Spec1.1](expansion/S7-learning-loop.md)、[实体/失败/30分钟报告](../devlog/EXPAND-S7.md)。S1最终候选/人工与S8仍待，整体Goal未完成。
 
 ## 当前实现基线
 
@@ -46,15 +46,15 @@ CAS/请求键控制确认、纠正、暂停、安排、复核、删除及撤回�
 
 重排失败/缺分数/非有限值显式保留原序和分数，不编假得分；向量操作失败时Hybrid显式BM25降级，strict Dense报错，hash/引用/向量形状的完整性错误仍硬拒绝。可选重排与默认关闭Embedding都能回滚，不改来源、审批或C1。
 
-冻结20dev上真实A—F共306次调用无错误，A—D同块/同预算/同K；额外flat BM25隔离切块，原始结果与负结果保留。此数据为AI候选、仅17可回答（代码子集8），已知语料域控制，不是自动路由或人工语义质量。小样本Dense=Hybrid、重排仅首位/MRR略升且更慢、关系未增覆盖且MRR下降；独立test未评分，不宣传泛化收益。
+冻结20dev上真实A—F共306次调用无错误，A—D同块/同预算/同K；额外flat BM25隔离切块，原始结果与负结果保留。此数据为AI候选、仅17可回答（代码子集8），已知语料域控制，小样本Dense=Hybrid、重排仅首位/MRR略升且更慢、关系未增覆盖且MRR下降；独立test未评分
 
 ## 当前有界证据交接
 
-鉴权evidence/retrieve或RetrievalInterviewEngine→InterviewTools.retrieve_pack→规则计划→原Registry/Policy/Executor→引用校验→EvidencePack。私有owner/project/snapshot服务绑定；公共固定条目版本。最多2搜索/5工具/8000字符整段quote/20秒协作时限/32768模型输入token预留上界，场内18工具继续有效。大段省略保留原因，可在同计数内读取完整有限行；不伪造截断引用。子工具取父deadline和自身timeout的较早者，不保证GPU硬中断。
+鉴权evidence/retrieve或RetrievalInterviewEngine→InterviewTools.retrieve_pack→规则计划→原Registry/Policy/Executor→引用校验→EvidencePack。私有owner/project/snapshot服务绑定；公共固定条目版本。最多2搜索/5工具/8000字符整段quote/20秒协作时限/32768模型输入token预留上界，场内18工具继续有效。大段省略保留原因，可在同计数内读取完整有限行；不伪造截断引用。子工具取父deadline和自身timeout的较早者
 
-Pack保留两轮、显式读取、可信范围、候选/语义待判/缺失/停止原因。没搜到不等于语料无答案；个人贡献和运行成果不能凭源码认定。limited_source_only不等于supported，C1仍未独立核实。内部持久化最多10包，Evaluator/Interviewer消费同一身份与状态摘要；活动HTTP字段白名单不公开完整pack/rubric。执行State/事实审查已接下节S4，语义充分性仍待核对。
+Pack保留两轮、显式读取、可信范围、候选/语义待判/缺失/停止原因。个人贡献和运行成果不能凭源码认定。C1仍未独立核实。内部持久化最多10包，Evaluator/Interviewer消费同一身份与状态摘要；活动HTTP字段白名单不公开完整pack/rubric。执行State/事实审查已接下节S4，语义充分性仍待核对。
 
-完成复盘资源单独post_review执行，最多2工具，不冒充场内18次；保留UI正文与独立trace。状态事务内私有/公开引用校验复用当前DB连接，修复真实后台worker提交与嵌套读的锁等待。375相关回归及真实模型/纯规则各6 pack和8流程检查通过，原373通过但HTTP失败记录保留；未新跑全仓或浏览器。[详细报告](../devlog/EXPAND-S3.md)。
+完成复盘资源单独post_review执行，最多2工具，保留UI正文与独立trace。状态事务内私有/公开引用校验复用当前DB连接，修复真实后台worker提交与嵌套读的锁等待。375相关回归及真实模型/纯规则各6 pack和8流程检查通过，原373通过但HTTP失败记录保留；未新跑全仓或浏览器。[详细报告](../devlog/EXPAND-S3.md)。
 
 ## 当前协作增量
 
@@ -70,7 +70,7 @@ Pack保留两轮、显式读取、可信范围、候选/语义待判/缺失/停�
 
 PG项目owner/当前快照复合FK、快照文件hash和不可变publication完整派生行；固定锁序project→snapshot→task。新请求提高desired_generation；claim token/DB时间lease/config身份共同fencing。向量在事务外编码，publication/active指针/项目状态/任务SUCCEEDED/事件同一事务。读取指针/完整载荷在同一repeatable-read事务；删除级联域内所有派生，历史发布按快照生命周期保存。面试引用使用选中CodeRAG重查，SQLite连接只在同域复用。
 
-隔离PG14.24真实服务、HTTP ZIP/任务/检索/项目面试、不同进程与PG重启、独立worker、无SQLite影子数据已验；Qwen1024维持久向量新进程复用。合成迁移只读备份/稳定ID/hash核对/空目标导入/原备份回滚已验，拒绝活动任务与损坏数据；源停写是前提，不是零停机生产迁移。单个业务dump恢复到独立数据库已验，最终研究评测索引留S8。[ER/时序/实际限制及30分钟导读](../devlog/EXPAND-S5.md)。最后455通过/4限定跳过32.34秒，非全仓或生产验收。
+隔离PG14.24真实服务、HTTP ZIP/任务/检索/项目面试、不同进程与PG重启、独立worker、无SQLite影子数据已验；Qwen1024维持久向量新进程复用。合成迁移只读备份/稳定ID/hash核对/空目标导入/原备份回滚已验，拒绝活动任务与损坏数据；源停写是前提，单个业务dump恢复到独立数据库已验，最终研究评测索引留S8。[ER/时序/实际限制及30分钟导读](../devlog/EXPAND-S5.md)。最后455通过/4限定跳过32.34秒，非全仓或生产验收。
 
 ## Outbox与Streams（S6）
 
@@ -78,7 +78,7 @@ PG项目owner/当前快照复合FK、快照文件hash和不可变publication完�
 
 复用旧Redis transport连接/group/ACK/监控原语，新增持久重领游标、近似MAXLEN10000、缺group重建。ACK不删除Stream；Redis信息丢失依PG未完成任务/Outbox显式对账，最后发送租约丢失也能收终态。坏/未知/失败消息归档定位+安全码+digest（最多1000条），不存正文；CLI inspect/reconcile可查可处理，失败重建用新请求键。lag/pending/保留、发送/耗尽和任务失败分开报告。
 
-同schema在PG固定polling或redis；Redis模式拒绝内嵌轮询。维护切换要求无QUEUED/RUNNING，轮换authority作为执行代次，即使A→B→A旧进程仍被fence并需重开。私有main与独立CLI同配置，SQLite仍默认；生成模型沿用S4未知结果保护，不入索引重放队列。真实PG/Redis、原HTTP、独立进程故障、真实Qwen链及前端构建已有证据；不等于生产SLA/零丢失。完整ER、时序、矩阵与30分钟导读见[EXPAND-S6](../devlog/EXPAND-S6.md)。
+同schema在PG固定polling或redis；Redis模式拒绝内嵌轮询。维护切换要求无QUEUED/RUNNING，轮换authority作为执行代次，即使A→B→A旧进程仍被fence并需重开。私有main与独立CLI同配置，SQLite仍默认；生成模型沿用S4未知结果保护，不入索引重放队列。真实PG/Redis、原HTTP、独立进程故障、真实Qwen链及前端构建已有证据；完整ER、时序、矩阵与30分钟导读见[EXPAND-S6](../devlog/EXPAND-S6.md)。
 
 ## 固定检索评测合同
 
@@ -89,7 +89,7 @@ PG项目owner/当前快照复合FK、快照文件hash和不可变publication完�
 | 阶段 | 状态 | 目标 | 阶段Spec/证据 |
 |---|---|---|---|
 | 既有实现教学补建 | 文档完成，静态核验已运行 | 总体流程及6章18个旧任务 | [任务索引](../learning/DETAILED_LEARNING_STAGES.md)、[阶段报告](../devlog/LEARNING-SPEC-2026-10-22.md) |
-| S0 | verified（基线/失败分类，不是全绿） | 源码/环境与真实HTTP基线 | [Spec](expansion/S0-baseline.md)、[报告](../devlog/EXPAND-S0.md) |
+| S0 |verified（基线/失败分类| 源码/环境与真实HTTP基线 | [Spec](expansion/S0-baseline.md)、[报告](../devlog/EXPAND-S0.md) |
 | S1 | in_progress；身份/首批32候选静态合同verified | 60—80最终集/人工gold/实际EvalRun待做 | [Spec](expansion/S1-corpus-contract.md)、[报告](../devlog/EXPAND-S1.md) |
 | S2 | 工程/真实模型/开发候选诊断verified；独立语义质量待验 | 已接线/预热/重排/统一预算及开发对照 | [Spec](expansion/S2-retrieval.md)、[报告](../devlog/EXPAND-S2.md) |
 | S3 | 工程/合成HTTP verified，语义支持待判 | 有界计划/2轮/受限读取/EvidencePack/不足分层/真实并发修复 | [Spec](expansion/S3-evidence-pack.md)、[报告](../devlog/EXPAND-S3.md) |
@@ -105,7 +105,7 @@ PG项目owner/当前快照复合FK、快照文件hash和不可变publication完�
 
 基线文档保留原日期。新增较大主题时独立成章，在本页串联。当前说明不能只堆阶段链接却仍把旧架构当最新状态。
 
-此前相关基线246、预热后264、前端状态逻辑13、评测静态合同9通过；不是相加后的新套件成绩。全仓首采集缺Streamlit2 errors；补UI后839/45/50（59.79s），45项=41缺历史资源/2 Redis/1无Git/1本次Qwen回归，后者已修复定向通过；原失败保留，没有宣称全仓全绿。未新跑浏览器/前端构建。
+此前相关基线246、预热后264、前端状态逻辑13、评测静态合同9通过；全仓首采集缺Streamlit2 errors；补UI后839/45/50（59.79s），45项=41缺历史资源/2 Redis/1无Git/1本次Qwen回归，后者已修复定向通过；原失败保留，未新跑浏览器/前端构建。
 
 S2历史子增量3相关306通过17.76s，真实重排HTTP7检查/7查询/2面试入口及真实模型双进程重启通过；身份测试随机chunk排序空操作断言的305/1原失败保留。后续协作与PG见S4/S5实际结果；独立语义泛化/人工及Redis切片仍未验。
 

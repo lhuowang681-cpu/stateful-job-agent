@@ -18,7 +18,7 @@
 
 ## 2026-10-22 S6新增
 
-原HTTP→同PG task+Outbox事务→独立Publisher→Redis四定位字段→独立consumer→PG事件/状态/代次/config/lease领取→原IndexTaskWorker.process_claim/CodeRAG→原PG publication/任务同提交→ACK。复用旧transport原语，新增游标/近似保留/安全归档/对账。Redis唤醒不替代业务权威，未知DB/网络结果不ACK；文本生成不照搬索引重建。
+原HTTP→同PG task+Outbox事务→独立Publisher→Redis四定位字段→独立consumer→PG事件/状态/代次/config/lease领取→原IndexTaskWorker.process_claim/CodeRAG→原PG publication/任务同提交→ACK。复用旧transport原语，新增游标/近似保留/安全归档/对账。未知DB/网络结果不ACK；文本生成不照搬索引重建。
 
 同schema持久单调度模式，维护无活动任务且轮换authority作epoch；内嵌轮询/Redis互斥，往返切换不复活旧进程。首轮45/0/4、扩大487/0/4、真实13场景42子进程矩阵和真实Qwen独立Publisher/Worker链已验，最终epoch补强后的同源码v3矩阵13/13通过。前端只修文案/状态提示，13测试与构建通过。图/数据字典/实际失败和限制见[EXPAND-S6](EXPAND-S6.md)，生产SLA/完整研究回放仍未验。
 
@@ -81,7 +81,7 @@ flowchart LR
   Worker --> Code
 ```
 
-F1–F5已接本地UI与真实合成/公开数据链，F7连续文件选择器PDF→v2→导出→ZIP→后台索引→源码反馈追问已操作；测试和截图见FINAL-F1…F7。公共知识在选题/结束复盘使用，代码在项目面试真实工具使用；旧题库面试默认请求保持兼容。PG/Redis旧服务尚未接V3产品异步主链。静态边不证明运行，源码不证明贡献，检索不自动supported；真实LLM/向量效果未验。
+F1–F5已接本地UI与真实合成/公开数据链，F7连续文件选择器PDF→v2→导出→ZIP→后台索引→源码反馈追问已操作；测试和截图见FINAL-F1…F7。公共知识在选题/结束复盘使用，代码在项目面试真实工具使用；旧题库面试默认请求保持兼容。PG/Redis旧服务尚未接V3产品异步主链。检索不自动supported；真实LLM/向量效果未验。
 
 更新：2026-10-20，M3C 核验分层与面试协作完成后。目标架构另见 `docs/upgrade/ROADMAP.md`。
 “已接通”只表示表内具体入口；不表示全项目已经统一或生产验收完成。
@@ -92,9 +92,9 @@ F1–F5已接本地UI与真实合成/公开数据链，F7连续文件选择器PD
 |---|---|---|
 | `scripts/demo_resume_workbench.py::build_demo_app` | React + 新 API，临时 SQLite，模型关闭 | 合成演示已实际运行；不读取私人工作区配置 |
 | `src/job_agent/resume_workspace/main.py::create_app` | 私有环境口令、SQLite；可显式配置模型解析/语义分析 | 配置/身份合同测试；真实模型未验收 |
-| `src/job_agent/ui/runner.py::run_initial_v2_live` | 旧 Streamlit 的 JD/Evidence v2 原材料直读 | 原证据流程；不是新 React 默认流程 |
+| `src/job_agent/ui/runner.py::run_initial_v2_live` | 旧 Streamlit 的 JD/Evidence v2 原材料直读 |原证据流程|
 | `src/job_agent/cli.py::main` | 规则 / 旧 LangGraph 语义入口 | 独立路径，不能沿用 v2 来源保证描述全部 CLI |
-| `src/job_agent/job_search_workflow.py::JobSearchWorkflow.run` | 独立受治理 MCP/RAG/长期流程 | 不等于新前端已经接检索 |
+| `src/job_agent/job_search_workflow.py::JobSearchWorkflow.run` | 独立受治理 MCP/RAG/长期流程 | — |
 | `src/job_agent/backend_service/persistent_bootstrap.py::create_persistent_api_stack` | 旧 PG/Outbox/Redis Streams/Worker | 历史真实服务已测，新产品任务尚未适配 |
 
 ## 新产品的实际链路
@@ -122,7 +122,7 @@ flowchart TD
     O --> V
 ```
 
-其中 LLM 分支代码/合同已接，真实模型未验收；本地与在线不是静默 fallback。
+其中 LLM 分支代码/合同已接，真实模型未验收
 流程由明确 API 操作驱动，本入口尚未使用新 LangGraph 四角色工作流或异步 Worker。
 
 ### 一次上传到保存
@@ -163,12 +163,12 @@ flowchart TD
 |---|---|---|---|---|
 | 简历导入 | `src/job_agent/resume_workspace/ingestion.py::extract_upload` | 新 React/API | 合成 PDF/DOCX/HTTP/浏览器 | 无 OCR、复杂版式率未测 |
 | 字段解析 | `src/job_agent/resume_workspace/parsing.py::ResumeParser.parse` | 规则/可选模型接口 | 规则与模型替身 | 非真实模型准确率 |
-| 来源校验 | `src/job_agent/resume_workspace/repository.py::SqliteResumeRepository._validate_document` | 新版本库 | owner/kind/hash/quote/offset | 不证明现实真相或改写语义 |
+| 来源校验 | `src/job_agent/resume_workspace/repository.py::SqliteResumeRepository._validate_document` | 新版本库 | owner/kind/hash/quote/offset | — |
 | 版本/确认 | `src/job_agent/resume_workspace/repository.py::SqliteResumeRepository.confirm_version` | 新产品 | M1/M2/浏览器 | 自述确认，不升 C2/C3 |
 | 岗位/证据分析 | `src/job_agent/resume_workspace/matching.py::WorkbenchMatcher.analyze` | 新 React 版本适配；旧 UI pipeline 保留 | 本地+模型替身/浏览器 | 无 RAG；真实模型未验收，C1 不升级 |
-| 独立检索 | `src/job_agent/job_search_workflow.py::JobSearchWorkflow.run` | 独立工作流 | 历史模块/合同 | 新前端未接；不是 ES |
-| 受限建议/逐条接受 | `src/job_agent/resume_workspace/match_repository.py::MatchRepository.decide` | 新 React | 拒绝/幂等/并发/版本/浏览器 | 仅排序，不是自由改写 |
-| PDF 渲染 | 后续 PHASE-04 | 新产品尚未实现 | 未运行 | 旧 LaTeX 工具存在不等于新模板导出 |
+| 独立检索 | `src/job_agent/job_search_workflow.py::JobSearchWorkflow.run` | 独立工作流 | 历史模块/合同 |新前端未接|
+| 受限建议/逐条接受 | `src/job_agent/resume_workspace/match_repository.py::MatchRepository.decide` | 新 React | 拒绝/幂等/并发/版本/浏览器 |仅排序|
+| PDF 渲染 | 后续 PHASE-04 | 新产品尚未实现 | 未运行 | — |
 | 异步任务 | `src/job_agent/backend_service/persistent_bootstrap.py::create_persistent_api_stack` | 旧后端 | 历史 PG/Redis | 新解析仍为请求内调用 |
 
 ## 关键数据边界
@@ -176,7 +176,7 @@ flowchart TD
 - rw_sources / rw_uploads：规范化来源与原件分离，owner 控制访问。
 - rw_drafts：不完整待核对草稿，引用校验仍生效。
 - rw_resumes / rw_versions / rw_confirmations：追加历史、父版本冲突检查、确认绑定内容。
-- user_statement：人工补充来源；原文不被覆盖，用户确认不代表第三方证明。
+- user_statement：人工补充来源；原文不被覆盖
 - rw_matches / rw_match_decisions：不可变版本/JD 分析与可追溯决策，删除简历级联删除；不写临时来源文件。
 - 旧知识索引、PG task/checkpoint 状态仍各有边界；新产品只适配 Evidence 内核，未统一检索/队列。
 
@@ -191,7 +191,7 @@ PDF→pypdf 文本→LocalExtractor 分段/字段定位→materialize 原文校�
 CollaborationPanel → collaboration_api.install_collaboration_routes → CollaborationRepository.begin/claim → CollaborationEngine.execute 的 LangGraph writer/reviewer/supervisor → SQLite 应用 checkpoint → 用户决定 → CollaborationRepository.decide → 旧 _append → 未确认新版。
 Writer/Reviewer 有独立目标、Schema 和反馈输入；本地是规则演示，在线是可选 provider 调用，Supervisor 不用 LLM。旧 AgentLoop 不参与此图，零工具权限。
 每稿 hash/revision、所选版本/JD、请求键和决定绑定；最多三稿六次模型预留。确定性原句/来源硬门不能被 Reviewer 认可覆盖。
-rw_collaborations 保存状态/hash/下一节点/预算/token/lease，rw_collaboration_decisions 保存用户决定；删除简历级联删除。不是原生 LangGraph checkpointer，未接 Worker。
+rw_collaborations 保存状态/hash/下一节点/预算/token/lease，rw_collaboration_decisions 保存用户决定；删除简历级联删除。未接 Worker。
 当前仅完整原句复制进摘要，保留 C1/原 SourceSpan/原经历，不能作为自由改写或 C2 新 claim 投影。在线收到条目名称/角色/时间的所选版本上下文，个人信息栏目不传；正文中的私人信息仍需用户检查。
 相关 243/0/0、前端 11/0/0、合成浏览器/17 HTTP 已验；真实模型、对照收益、生产恢复未验。详见 [PHASE-03B](PHASE-03B-writer-reviewer.md)。
 
@@ -201,16 +201,14 @@ rw_collaborations 保存状态/hash/下一节点/预算/token/lease，rw_collabo
 面试：MatchingPanel保存JD→InterviewPanel→InterviewRepository.start（所选版本/JD/题库快照）→用户回答→answer/claim→InterviewEngine.execute（LangGraph evaluator→interviewer→route）→checkpoint→公开下一题→finish→review。
 复用QuestionAnchorLibrary与evaluate_answer；六个旧anchor的中文适配、三主题。零工具；在线两角色分别调用Harness，模型只能选择审核关注点/动作，服务端渲染问法。
 活动 get 显式投影PublicQuestion/PublicTurn，私有plan/evaluation/note不发送；review结束前409，结束后不能再继续答题。交接不泄漏标准要点。
-rw_interviews/rw_interview_answers保存owner/请求键/逐答键/hash/lease及应用状态；未知模型不重放。不是原生saver或Worker；旧面试代码/标签未改。
+rw_interviews/rw_interview_answers保存owner/请求键/逐答键/hash/lease及应用状态；未知模型不重放。旧面试代码/标签未改。
 最终相关291/0/0、前端13/0/0、浏览器与两阶段HTTP通过；真实模型效果、生产恢复、全仓库和同预算对照未验。详见 [PHASE-03C](PHASE-03C-verification-interview.md)。
-
 
 ## S8增量 · 2026-10-23
 
-原LongTerm/CodeRAG/PublicKnowledge→固定合成dev/test DB+公共向量快照→EvalRun逐query→新目录/新进程同scope引用排序重放；文档编码计数0。原SharedRunState/Harness/Tools/Pack/所选TaskRepository→认证只读统一Trace，不建第二运行器或观测平台。旧事件时间unknown、根用量只汇总一次。与临时UUID重建相比，可核固定工件身份；代价是携带可信合成派生数据，hash不是恶意生产者签名。
+原LongTerm/CodeRAG/PublicKnowledge→固定合成dev/test DB+公共向量快照→EvalRun逐query→新目录/新进程同scope引用排序重放；文档编码计数0。原SharedRunState/Harness/Tools/Pack/所选TaskRepository→认证只读统一Trace，不建第二运行器或观测平台。旧事件时间unknown、根用量只汇总一次。与临时UUID重建相比，可核固定工件身份；代价是携带可信合成派生数据
 
 开发BM25正基线减一题形成四门槛，多证据0基线仅观察；真实模型和人工不进普通CI。复杂重排/关系无全面收益，默认不因独立test成绩反调。用户延期的8题核对保持人工0。细节/ER/30分钟导读与实际结果见EXPAND-S8；最终打包审计尚在进行。
-
 
 S8收尾：真实最终评测/固定索引新进程重放、原业务只读Trace、四项正阈值离线门禁、四演示、三包v2新目录实际启动均通过，详见EXPAND-S8。人工延期仍0/模型负结果/全仓历史边界保留；最终交付由包内manifest与同目录verification旁证固定。不扩监控平台/新向量库/第二项目。
 

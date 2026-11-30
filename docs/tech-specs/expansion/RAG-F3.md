@@ -1,8 +1,8 @@
 # F3：项目题目、评价与来源观察的证据边界
 
-版本1.0，2026-10-23，实施前。依据F0录用率主题实际被静默改成risk_flags练习，F1仅有引用不证明主题充分；不新增问答产品。F2排名配置已锁，不用正式新test调参。本阶段不改检索候选/融合/向量格式。
+版本1.0，2026-10-23，实施前。依据F0录用率主题实际被静默改成risk_flags练习，不新增问答产品。F2排名配置已锁，不用正式新test调参。本阶段不改检索候选/融合/向量格式。
 
-方案：EvidencePack新增默认legacy_unclassified的evidence_status，当前生成区分not_located/topic_only/partial/located_unjudged/conflict。conflict只表示明确混入当前/历史资料的适用性未决，不声称逻辑矛盾已被证明；跨owner/snapshot/hash引用仍硬拒绝，不能软化为conflict。
+方案：EvidencePack新增默认legacy_unclassified的evidence_status，当前生成区分not_located/topic_only/partial/located_unjudged/conflict。conflict只表示明确混入当前/历史资料的适用性未决，跨owner/snapshot/hash引用仍硬拒绝，不能软化为conflict。
 
 新增ProjectEvidenceBoundary（独立小模型）绑定pack/trace、固定快照、引用IDs、原主题状态/理由、限定题目状态(source_sufficient或partial)和quoted_source_only。Topic/Question/PublicQuestion可选边界默认None，老会话不改历史。source_sufficient只指完整已引用符号足够进行当前限定源码讲解，不指请求的业务事实/用户贡献已获支持；局部块仅能问可见片段。
 
@@ -18,6 +18,6 @@
 
 实施前Trace/投影补充：复用trace现有status和output_hash绑定pack状态/策略/理由，公开题目边界提供对应reason_codes，不新增不兼容Trace格式。现有题面会显示scope_note，无需重复添加界面文案。固定源练习的Topic边界必须取已回答Question的边界，不能误取后续追问更新过的Topic边界。
 
-联合场景实施前补充：跨文件主题将pack中至多两个不同文件的候选引用随主符号传给限定题目/评价，不能让模型只见单段却冒称联合多证据。不同文件同现不确认调用链，题目状态记partial并说明。当前/历史适用性检测也接受所选快照中的代码与显式HISTORY资料共同出现，含义是适用性未决，不声称该快照就是线上最新版本。
+联合场景实施前补充：跨文件主题将pack中至多两个不同文件的候选引用随主符号传给限定题目/评价，不能让模型只见单段却冒称联合多证据。不同文件同现不确认调用链，题目状态记partial并说明。当前/历史适用性检测也接受所选快照中的代码与显式HISTORY资料共同出现，含义是适用性未决
 
 实施后补录（包后文档，产品代码不变）：实际验收：来源边界贯穿合同109通过，提示身份初补33通过/1条件跳过；最终项目提示2的相关50通过/1条件跳过和稳定650/34，真实联合见F4报告，不以合同代替模型质量。

@@ -4,7 +4,7 @@
 
 ## 子增量3实施前合同（S8收尾依赖）
 
-旧18文/32题及所有结果冻结不动。另建72候选版本，补充原创合成设计文档与不同机制的代码；gold使用问题所需的精确行范围，不一概给完整文件。family/source跨split隔离，规范重复拒绝、语义近重复另出人工待核列表。每题显式检索域，不再由gold选择算法域；这仍是已知领域受控评测，不宣称产品自动路由质量。新增EvalRun与持久研究scope/索引包，配置冻结后评分测试部分，机械指标/人工支持/安全测试分层。只对实际收到的人类逐题审核保存human_reviewed状态，先准备小批原文核对包；无人确认保持AI候选。详见[S8实施合同](S8-observability-replay-delivery.md)。
+旧18文/32题及所有结果冻结不动。另建72候选版本，补充原创合成设计文档与不同机制的代码；gold使用问题所需的精确行范围，不一概给完整文件。family/source跨split隔离，规范重复拒绝、语义近重复另出人工待核列表。每题显式检索域，不再由gold选择算法域；这仍是已知领域受控评测，新增EvalRun与持久研究scope/索引包，配置冻结后评分测试部分，机械指标/人工支持/安全测试分层。只对实际收到的人类逐题审核保存human_reviewed状态，先准备小批原文核对包；无人确认保持AI候选。详见[S8实施合同](S8-observability-replay-delivery.md)。
 
 ## 问题、目标与备选
 
@@ -30,20 +30,19 @@ EvalRun固定数据/配置/模型/代码身份。命中、全gold召回、MRR、
 4. tests/test_v3_retrieval_identity.py覆盖同ID异配置、跨重启、污染、跨owner；实跑前不填通过。
 5. 后续冻结语料/题集，补原始结果及EXPAND-S1、CURRENT_SPEC/CHANGELOG。
 
-关闭dense可回退BM25，原表保留，新增键隔离不删用户数据。报告交付3—5入口/状态图/失败反例/5追问/20—40分钟导读，首个身份增量完成不等于S1人工语义验收。
+关闭dense可回退BM25，原表保留，新增键隔离不删用户数据。报告交付3—5入口/状态图/失败反例/5追问/20—40分钟导读
 
 ## 子增量2：可执行评测数据合同（开发前）
 
-knowledge/evaluation_contract.py新增CorpusDocument/CorpusSnapshot/EvalCase/GoldSpan，固定内容hash、原文行范围/quote、来源/许可、问题family、dev/test、all/any、answerable、标注状态。所有初始题为AI候选，人工状态不冒充完成。validate_dataset拒绝同family跨split、题目近重复（先用规范化完全重复检查，语义近重复仍人工待核）、gold不属于固定快照/所在split、quote/hash/行不符。测试集仅做静态合同检查，不先看检索分数调参。
+knowledge/evaluation_contract.py新增CorpusDocument/CorpusSnapshot/EvalCase/GoldSpan，固定内容hash、原文行范围/quote、来源/许可、问题family、dev/test、all/any、answerable、标注状态。所有初始题为AI候选，validate_dataset拒绝同family跨split、题目近重复（先用规范化完全重复检查，语义近重复仍人工待核）、gold不属于固定快照/所在split、quote/hash/行不符。测试集仅做静态合同检查，不先看检索分数调参。
 
 首批冻结32候选：20 dev、12 heldout；代码/项目Markdown/公共摘要三种语料，dev与test源分组隔离。代码是CC0合成，公共摘要复用现有seed正文/来源版本，不把链接网页当已抓取原文。生成脚本仅冻结候选，不默认运行测试集。
 
-evaluate_case返回any-gold Hit、gold覆盖率、all/any充分证据、首gold MRR、原文引用有效率；无答案只报告retrieved_context_on_unanswerable，不能把“检索到了上下文”直接称幻觉。断言支持/最终业务质量未人工评判时为null。检索结果须包含可信doc/version/hash/范围/quote并回原文核对；不能拿命中替代支持。
+evaluate_case返回any-gold Hit、gold覆盖率、all/any充分证据、首gold MRR、原文引用有效率；无答案只报告retrieved_context_on_unanswerable，不能把“检索到了上下文”直接称幻觉。断言支持/最终业务质量未人工评判时为null。检索结果须包含可信doc/version/hash/范围/quote并回原文核对
 
 任务：新增合同模块、固定JSON与生成器、test_v3_eval_contract.py，验证跨split泄漏、篡改gold、引用伪造、多gold的all/any分母和无答案指标。后续S2对照使用冻结dev，heldout只在方案冻结后跑一次，修改合同/语料必须版本化。
 
 实施结果：18原文/32候选（20dev/12test）已冻结，9项静态合同通过0.16s，见EXPAND-S1和s1-eval-contract.xml。语义gold/近重复人工确认仍待做；测试集未评分。实现文件为evaluation_contract.py、freeze_expansion_eval.py、docs/evaluation/expansion/candidates-v1.json、test_v3_eval_contract.py。
-
 
 ## 2026-10-23最终候选与Markdown补录
 

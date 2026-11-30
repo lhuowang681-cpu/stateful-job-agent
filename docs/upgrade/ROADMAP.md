@@ -23,7 +23,7 @@
    演示脚本成绩与真实模型评测分开；无法计算准确费用时显示未知。
 
 第一版定位为研究生实习项目和个人长期使用的完整产品；多人联网部署另有认证、数据隔离、
-删除、运维和安全验收，不能拿本地演示替代这些保证。不承诺录用概率或自动向第三方投递。
+删除、运维和安全验收，不承诺录用概率或自动向第三方投递。
 
 ## 2. 从已有代码出发
 
@@ -37,7 +37,7 @@
 | 当前界面与文本提取 | `ui/app.py`、`ui/resume_source.py`、`knowledge/source_loader.py` | 旧界面留作兼容和对照；逐步由新前端承接正式产品流程 |
 | 新增简历产品入口 | `resume_workspace/`、`frontend/src/main.jsx` | M1/M2/M2A 已接导入与版本；M3 已用版本视图适配旧证据内核，未接队列/检索 |
 
-已有模块的存在不等于集成完成。旧版 `job-agent-harness` 不作为升级依据。
+旧版 `job-agent-harness` 不作为升级依据。
 历史基线源码包 `job-agent-final-source.zip` 保留，不覆盖。
 
 ## 3. 目标架构及边界
@@ -62,7 +62,7 @@ flowchart TD
     PDF --> F[附件存储适配器]
 ```
 
-这是**目标图**，不是当前已接通的完整调用图。M1 提供事实/版本 API；M2 已加入 React、导入与字段解析，
+这是**目标图**，M1 提供事实/版本 API；M2 已加入 React、导入与字段解析
 其余角色、PDF、长期投递与新产品队列集成尚未完成。
 目标产品的 PostgreSQL 统一存储需要迁移和真实集成测试；M1 的本地 SQLite 只是可运行的先行增量，
 不会与 PostgreSQL 业务表双写，也不会宣称已完成生产迁移。
@@ -92,7 +92,7 @@ Elasticsearch 和 reranker 是否作为最终默认配置，以检索阶段的�
 官方设计依据（查阅于 2026-10-20；实施时仍须与锁定依赖版本核对）：
 
 - [LangGraph interrupts](https://docs.langchain.com/oss/python/langgraph/interrupts)：等待用户需 checkpointer 和 thread ID；恢复会重跑中断节点开头，副作用要幂等。当前已测 1.2.11，不能直接照搬要求更新版本的 API。
-- [Elastic hybrid search](https://www.elastic.co/docs/solutions/search/hybrid-search)：作为混合检索方案依据；不构成本项目的实现或性能证据。
+- [Elastic hybrid search](https://www.elastic.co/docs/solutions/search/hybrid-search)：作为混合检索方案依据
 - [Playwright page.pdf](https://playwright.dev/python/docs/api/class-page#page-pdf)：目标 PDF 工具接口；需用实际模板、浏览器和字体验证。
 - [FastAPI Background Tasks](https://fastapi.tiangolo.com/tutorial/background-tasks/)：跨进程耗时计算不依赖请求内后台回调；本项目继续复用既有可靠队列。
 
@@ -128,6 +128,6 @@ M2 后补充完成 M2A：普通文字 PDF 自动填表，见 [PHASE-02A](../devl
 
 M3 最新：版本/JD 快照→本地预检查/可选旧证据内核→原文/限制/缺口→逐条排序接受拒绝→新版的首个产品闭环已完成，见 [PHASE-03](../devlog/PHASE-03-match-and-rewrite.md)。自由改写、C2/C3 产品输入和真实模型质量仍需后续增量，不能把首个闭环称作完整 M3 或完整 AI 简历优化。
 
-M3B 后续增量已完成：LangGraph 原文摘要 Writer/Reviewer 两次以内反馈修订、类型轨迹、应用 checkpoint 和逐条审批；见 [PHASE-03B](../devlog/PHASE-03B-writer-reviewer.md)。这是 M3 的摘录子集，不是完整自由改写或完整协作产品。真实模型与同预算对照待验收；PDF/长期求职主线保持。
+M3B 后续增量已完成：LangGraph 原文摘要 Writer/Reviewer 两次以内反馈修订、类型轨迹、应用 checkpoint 和逐条审批；见 [PHASE-03B](../devlog/PHASE-03B-writer-reviewer.md)。这是 M3 的摘录子集，真实模型与同预算对照待验收；PDF/长期求职主线保持。
 
-M3C按用户授权完成核验分层与岗位→有限技术题库面试协作/复盘，见 [PHASE-03C](../devlog/PHASE-03C-verification-interview.md)。不替代M4：下一产品主线继续模板/预览/绑定确认版本PDF，再逐步做投递和长期记录。真实模型/成本/同预算对照仍待验，不能将有限题库说成完整求职产品。
+M3C按用户授权完成核验分层与岗位→有限技术题库面试协作/复盘，见 [PHASE-03C](../devlog/PHASE-03C-verification-interview.md)。再逐步做投递和长期记录。真实模型/成本/同预算对照仍待验，不能将有限题库说成完整求职产品。

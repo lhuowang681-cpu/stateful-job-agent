@@ -77,12 +77,12 @@ HTTP QPS、Worker Run/s、Mock Provider calls/s 和真实 Provider 吞吐不能�
 - availability error rate：0%；
 - expected rejection rate：75%。
 
-这里的 75% 是故意构造的合法拒绝，不能写成“服务错误率 75%”。
+这里的 75% 是故意构造的合法拒绝
 
 ## 4. Worker 1/2/4 扩展矩阵
 
 每批 200 个 Run，两个用户各 100；Provider global cap=4。该对照批次使用保守的
-per-user cap=1 作为碰撞实验，不是业务语义；普通 load 配置已经收敛为 per-user cap=2。
+per-user cap=1 作为碰撞实验，普通 load 配置已经收敛为 per-user cap=2。
 
 | Worker | 成功 | Run/s | Attempts | Deferrals | queue wait p50/p95/p99 | E2E p50/p95/p99 |
 | ---: | ---: | ---: | ---: | ---: | --- | --- |
@@ -95,7 +95,7 @@ per-user cap=1 作为碰撞实验，不是业务语义；普通 load 配置已�
 per-user Provider cap 只限制同时出站调用，不绑定 Worker。
 
 4 Worker 的 10 次 deferral 说明 Worker 扩容接近 Provider cap 后会产生 Attempt/数据库写放大，但本轮
-仍提升了短 Mock Run 吞吐。该结论不能外推到长耗时真实 LLM。
+仍提升了短 Mock Run 吞吐。
 
 ## 5. 故障矩阵
 
@@ -106,7 +106,7 @@ per-user Provider cap 只限制同时出站调用，不绑定 Worker。
 - 恢复 4 Worker 后：40/40 `SUCCEEDED`，41 Attempts，1 次可恢复 provider deferral；
 - Compose 报告 Worker started 后，终态轮询在 0.544 秒内观察到批次已完成。
 
-最后一个数字不等于严格生产 RTO：容器启动命令与轮询不是同一个高精度计时区间。它只证明持久积压
+它只证明持久积压
 可恢复，API 接收能力与 Worker 可用性是两个 SLI。
 
 ### 5.2 Redis 停机
@@ -172,7 +172,7 @@ deferral 重新入队，新 Mock Provider 又从第一条顺序 fixture 开始�
 | --- | --- |
 | 相同 Idempotency-Key 重复提交 | 并发 API/Repository 测试：相同 payload 返回同一 Run；不同 payload 为 409 |
 | Worker claim 前崩溃 | Redis PEL reclaim 自动化测试 |
-| 模型完成、状态写入前崩溃 | failpoint + lease recovery 测试；模型调用可重放但不冒充零重复计费 |
+| 模型完成、状态写入前崩溃 |failpoint + lease recovery 测试；模型调用可重放|
 | WAITING_APPROVAL 后重启 | 新 Repository/Worker 恢复到 SUCCEEDED 的 Domain Agent 集成测试 |
 | Approval digest 不匹配 | owner/session/run/action digest + status version 返回 409 |
 | Provider 429 | 有界 retry/cooldown 分类测试 |
@@ -181,7 +181,7 @@ deferral 重新入队，新 Mock Provider 又从第一条顺序 fixture 开始�
 | PostgreSQL 事务回滚 | Run/Event/Outbox 原子回滚故障注入测试 |
 | 非幂等 Tool 结果不确定 | Tool INFLIGHT 无 receipt 转 UNCERTAIN，sandbox side effect 不重放 |
 
-不能对非幂等 Tool 盲目重试，因为“请求超时”不能证明外部系统没有执行。当前 Ledger 只证明已接入的
+不能对非幂等 Tool 盲目重试，当前 Ledger 只证明已接入的
 sandbox draft Tool；任意第三方邮件、表单或投递系统仍需 reconciliation/API-specific idempotency。
 
 ## 8. 修改与验证
@@ -211,13 +211,13 @@ Evidence 结果或 821 项回归口径。
 ## 9. 未证明与风险
 
 - 未做长时间 soak、Redis retention/trim、磁盘写满、网络分区或跨主机部署；
-- unsigned `X-User-ID` 只是开发身份 seam，不是生产认证；
+- unsigned `X-User-ID` 只是开发身份 seam
 - 没有 readiness/Worker heartbeat，Worker 停机只能由 queue age/depth 与外部编排识别；
 - PostgreSQL 是单实例，没有验证 HA/failover；
 - `/metrics` 在首次 Redis DNS 故障时可慢约 3.36 秒，但业务 API 已隔离；
-- Mock Provider 极短，绝对 Worker 吞吐不能外推到 DeepSeek；
+- Mock Provider 极短
 - 真实 DeepSeek 只完成单任务 Canary，未测真实并发、429 比例、成本上限或 SLA；
 - 没有生产级共享 CareerStore 写入 API、计费、RBAC 或第三方 Tool reconciliation。
 
 因此准确表述是：当前项目已经完成一个可部署、可测试、owner-scoped 的多用户 Agent Backend 学习闭环，
-并验证了核心异步、幂等、审批、恢复与背压合同；它不是生产级多租户 SaaS，也没有证明真实 LLM 高并发。
+并验证了核心异步、幂等、审批、恢复与背压合同；也没有证明真实 LLM 高并发。

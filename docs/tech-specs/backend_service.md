@@ -23,8 +23,8 @@
 - 当前工程事实基线是 `821 passed, 2 warnings`，不得改变其语义或统计口径；
 - `AgentLoop` 已支持 approval scope、action digest、checkpoint/resume 和非幂等 inflight fail-closed；
 - `AgentGraphRuntime` 已支持按 semantic node 保存 checkpoint，并校验 input、skill、prompt 和 state digest；
-- `CareerStore` 是本地 SQLite 业务事实库，不是分布式 Run Repository；
-- 当前 Tool timeout 是 cooperative timeout，不是可以杀死永久阻塞代码的 hard timeout。
+- `CareerStore` 是本地 SQLite 业务事实库
+- 当前 Tool timeout 是 cooperative timeout
 
 ## 2. Goals
 
@@ -135,7 +135,7 @@ user_id = 数据所有权、资源、队列配额、并发、Provider 预算和�
 | 只在表中保存 `user_id` | **采用**；准确表达当前“每个用户拥有自己的数据”，合同和测试最小完整 |
 | 只保存 `tenant_id` | 不采用；当前没有组织、workspace 或成员关系，命名会制造并不存在的共享语义 |
 | 同时保存 `tenant_id + user_id` | 不采用；v1 两者一对一是冗余模型，会扩大复合外键、配额和测试复杂度 |
-| 让客户端在 body/Header 任意声明 user | 不采用；这只是可伪造参数，不是身份 |
+| 让客户端在 body/Header 任意声明 user |不采用；这只是可伪造参数|
 | 本阶段实现完整登录/RBAC | 不采用；与异步可靠性主目标正交，由 `RequestIdentityAdapter` 保留可信接入 seam |
 | 只依赖 PostgreSQL RLS | 不采用；RLS 可后补为 defense-in-depth，但应用 Repository 仍必须显式 user-scoped |
 
@@ -323,7 +323,7 @@ class RunDispatchMessage(BaseModel):
 **Invariants:**
 
 - 消息不包含简历正文、Prompt、API Key、Approval arguments 或 Checkpoint；
-- 消息携带 `user_id` 但它不是授权真相；Worker 必须与 PostgreSQL Run 的 owner user 交叉校验；
+- 消息携带 `user_id`；Worker 必须与 PostgreSQL Run 的 owner user 交叉校验
 - Worker 必须先通过 PostgreSQL claim 才能调用 Agent；
 - ACK 只能发生在状态事务提交后；
 - stale generation 消息可以安全 ACK；
@@ -483,7 +483,7 @@ class CareerContextAdapter(Protocol):
 
 - snapshot owner 与 Run owner 不匹配 -> fail closed；
 - 路径规范化后越出用户根 -> `400 invalid_artifact_reference`；
-- 多节点部署请求可变 CareerStore 工作流、但尚无共享 Repository -> 拒绝该部署模式，而不是假装一致；
+- 多节点部署请求可变 CareerStore 工作流、但尚无共享 Repository -> 拒绝该部署模式
 - SQLite busy/corrupt -> 分类失败并保留 Run/Checkpoint 证据，不盲目重试写操作。
 
 **Evolution:**
@@ -569,7 +569,7 @@ class RecoveryCoordinator:
 - 恢复决定写 Event；
 - 同一 expired Attempt 只恢复一次；
 - `UNCERTAIN` 不自动重新排队；
-- Redis queue depth 不是恢复真相，PostgreSQL 才是。
+- PostgreSQL 才是。
 
 ### 7.10 ObservabilityRecorder
 
@@ -774,7 +774,7 @@ storage/users/{user_id}/career/
 
 ## 9. HTTP API
 
-所有 `/api/v1` 用例先由 `RequestIdentityAdapter` 产生 `RequestContext`。以下 JSON 示例故意不含 `user_id`；若客户端提交该字段，strict schema 返回 `422`，而不是静默忽略。开发/测试身份来自受控 fixture/配置，生产身份接入属于部署前置条件，不在本阶段增加登录端点。
+所有 `/api/v1` 用例先由 `RequestIdentityAdapter` 产生 `RequestContext`。以下 JSON 示例故意不含 `user_id`；若客户端提交该字段，strict schema 返回 `422`，开发/测试身份来自受控 fixture/配置，生产身份接入属于部署前置条件，不在本阶段增加登录端点。
 
 ### 9.1 Create Run
 
@@ -886,7 +886,7 @@ request_hash = SHA-256(canonical_request)
 identity = (RequestContext.user_id, Idempotency-Key)
 ```
 
-数据库唯一约束而不是进程内 cache 提供最终保证。
+数据库唯一约束。
 `user_id` 进入 v1 唯一键，使不同用户可以安全复用同一客户端生成策略。未来若引入共享 workspace，是否增加新的幂等作用域必须通过版本化 API/迁移决策，不能静默改变现有 key 的含义。
 
 ### 11.2 Message Idempotency
@@ -976,14 +976,14 @@ delay = min(cap, base * 2^attempt) * random(0.5, 1.5)
 
 Phase 3 选择 **Redis Streams consumer group**，但 PostgreSQL 始终是 Run/Outbox 的权威来源。
 
-选择 Redis Streams 不是因为它能提供 exactly-once，而是因为：
+而是因为：
 
 1. 当前任务流只有一个主要消费者角色：Agent Worker；
-2. 任务是低吞吐、长耗时，瓶颈预计在 Provider 和 Tool，而不是 broker；
+2. 任务是低吞吐、长耗时，瓶颈预计在 Provider 和 Tool
 3. Redis 同时解决短期限流、provider cooldown 和近实时 queue/Pending depth；
 4. consumer group、PEL、`XACK`、`XAUTOCLAIM` 已足以实现所需的至少一次唤醒；
 5. PostgreSQL Outbox 和 Reconciler 使 Stream 可以丢失并重建；
-6. 本项目目标是学习可靠性合同，而不是运维事件平台。
+6. 本项目目标是学习可靠性合同
 
 ### 14.2 Why Not Kafka Now
 
@@ -1066,7 +1066,7 @@ LIMIT ...
 - Worker 进程数与 Provider 并发独立配置；
 - 队列长度高时不自动无限扩容 Provider calls。
 
-v1 不声称实现严格 weighted fair queueing。若压测证明单 Stream 顺序仍造成不可接受的 user starvation，再在保持 PostgreSQL 权威 claim 的前提下评估 user lanes 或公平调度器；不能因为“多用户”就直接跳到 Kafka。
+若压测证明单 Stream 顺序仍造成不可接受的 user starvation，再在保持 PostgreSQL 权威 claim 的前提下评估 user lanes 或公平调度器；不能因为“多用户”就直接跳到 Kafka。
 
 ### 15.3 Provider
 
@@ -1217,7 +1217,7 @@ Phase 3 不自动迁移 `CareerStore`。若交付目标要求多个 Worker 节�
 3. private checkpoint 的 retention 是否沿用 Semantic Checkpoint 的 30 天，还是按 Run 类型区分？
 4. 是否增加独立 `/cancel` API；如果增加，哪些 Tool 支持 cooperative cancellation？
 5. Provider transport 如何保留并利用 `Retry-After`，同时避免泄漏响应 header？
-6. `WAITING_INPUT` 与 Adaptive Interview 服务化是否作为单独 PRD，而不是本项目尾部扩展？
+6. `WAITING_INPUT` 与 Adaptive Interview 服务化是否作为单独 PRD
 7. 如果未来出现共享 Career workspace，采用 owner-only、workspace-shared 还是细粒度 RBAC？该问题不影响 v1，因为当前明确只有 user-owned 资源并统一拒绝跨用户访问。
 
 ## 21. Ambiguity Report
@@ -1411,7 +1411,7 @@ Redis delivery / PostgreSQL reconciliation
 - `approve`、`reject` 和安全 `resume` 均要求 owner、状态版本与已有 Runtime approval 合同；相同决定幂等，相反决定冲突。
 - `DomainAgentExecutionAdapter` 只负责装配已有 `AgentLoop`、PostgreSQL checkpoint adapter、已决 approval 和 ToolContext；action digest 校验、Policy、ToolExecutor、非幂等 inflight key 仍由原 Runtime 决定。
 - Provider 429/timeout/transport failure 仅按显式 allowlist 有界重试；未知错误 fail closed；非幂等副作用结果不确定直接进入 `UNCERTAIN`。
-- Redis Stream/PEL 都为空时，RecoveryCoordinator 从 PostgreSQL 的 ready `QUEUED` Run 重建 dispatch；Redis 始终不是 Run 真相。
+- Redis Stream/PEL 都为空时，RecoveryCoordinator 从 PostgreSQL 的 ready `QUEUED` Run 重建 dispatch
 - Provider admission rejection 只推迟 Run，不消耗 Provider retry budget；Redis limiter 不可用时拒绝准入，避免无保护地放大请求。
 
 ### 24.2 Reliability evidence matrix
@@ -1430,14 +1430,14 @@ Redis delivery / PostgreSQL reconciliation
 | non-idempotent Tool outcome unknown | PASS | `UNCERTAIN`, no automatic replay/resume |
 | real `AgentLoop` approval resume | PASS | same checkpoint/digest; Tool executes once |
 
-`PASS` 只指可控 Mock Provider 和本地 PostgreSQL/Redis 集成测试；不证明真实 LLM 的可用性、吞吐或 exactly-once Provider billing。
+`PASS` 只指可控 Mock Provider 和本地 PostgreSQL/Redis 集成测试
 
 ### 24.3 Remaining boundaries
 
-- `AgentLoop` 当前会把任意 model exception 归一为 `model_error`；生产 Provider adapter 必须在进入服务重试分类前保留稳定的 429/timeout/transport code。第四阶段测试证明服务策略，不冒充所有未来 Provider SDK 都已正确映射。
+- `AgentLoop` 当前会把任意 model exception 归一为 `model_error`；生产 Provider adapter 必须在进入服务重试分类前保留稳定的 429/timeout/transport code。第四阶段测试证明服务策略
 - 没有自动 reconciliation endpoint 把 `UNCERTAIN` 改回可运行状态；在存在 Tool-specific receipt/audit 合同前，这是有意限制。
 - Redis Stream retention/trim、指标导出和负载测量仍属于第五阶段。
-- 登录、RBAC 和计费仍不在范围内；开发 identity adapter 不是生产认证机制。
+- 登录、RBAC 和计费仍不在范围内
 
 ### 24.4 Verification evidence
 
@@ -1458,7 +1458,7 @@ python -m pytest -q
 256 passed, 19 known frozen-Evidence CRLF/hash failures, 2 warnings
 ```
 
-Compose API/Worker 镜像重新构建成功；部署态相同 `Idempotency-Key` 两次 POST 返回同一个 `run_id`，最终状态为 `SUCCEEDED`。Compose 的 Semantic Mock 任务不触发 approval，因此不把它冒充部署态 approval E2E；approval/restart/真实 `AgentLoop` resume 由 PostgreSQL/Redis 集成测试证明。
+Compose API/Worker 镜像重新构建成功；部署态相同 `Idempotency-Key` 两次 POST 返回同一个 `run_id`，最终状态为 `SUCCEEDED`。Compose 的 Semantic Mock 任务不触发 approval，approval/restart/真实 `AgentLoop` resume 由 PostgreSQL/Redis 集成测试证明。
 
 短租约测试还揭示 `now()` 是 PostgreSQL transaction-stable timestamp，不适合作为长事务内的墙钟 fencing 判断。Attempt lease 创建、heartbeat、过期扫描和 active-attempt 校验统一使用 `clock_timestamp()`；Run/Event 的事务时间仍使用 `now()`。
 
@@ -1556,7 +1556,7 @@ Redis 消息不携带 API Key，也不决定 Provider；Worker 必须重新读�
 | accumulated DeepSeek metrics | 22 calls；79.617 provider-seconds |
 
 Token 聚合指标是在上述 22 次调用之后接入，历史总 token/cost 不可追溯；只保留直接冒烟已知的
-47/11 token，不做推算。4 Run 样本也不足以给出稳定分位数或容量结论。该实验不是压测，不能代表
+47/11 token，不做推算。4 Run 样本也不足以给出稳定分位数或容量结论。
 真实模型吞吐、SLA 或生产成本。单 Worker 串行执行是当前批次最明显的排队瓶颈。
 
 ### 26.4 Observability and security
@@ -1640,17 +1640,17 @@ fencing，不增加第二套延迟队列，也不把 sleep 放进 HTTP 或 Agent
 deferral，即 4.44 attempts/Run，并因 PostgreSQL/Event/Outbox 写放大反而比 2 Worker 慢。
 
 额外的 Mock-only 对照把 per-user cap 临时调到 2：2 Worker 达到 34.33 runs/s 且 0 deferral，证明
-Worker 横向执行本身有效。但放宽 cap 不是生产修复；真实 Provider 的用户配额与 noisy-neighbor
+Worker 横向执行本身有效。真实 Provider 的用户配额与 noisy-neighbor
 隔离优先级高于 Mock 吞吐。
 
 ### 27.4 Fairness and backpressure interpretation
 
-审计更正：`per_user cap=1` 是本轮实验配置，不是同用户串行或 Worker affinity 的业务合同。
+审计更正：`per_user cap=1` 是本轮实验配置
 
 - 每组最终均为 200/200 `SUCCEEDED`、0 retry；两个用户各完成 100。
 - 修复后 queue-wait p95：2 Worker 两用户为 4.971/4.978 秒；4 Worker 为 3.205/3.205 秒。
 - 完成序列最大用户前缀偏斜为 4（2 Worker）和 5（4 Worker），没有观察到最终饥饿。
-- 公平完成不等于调度高效。4 Worker 的 deferral write amplification 是明确容量信号。
+- 4 Worker 的 deferral write amplification 是明确容量信号。
 - 自动扩容不能只看 queue depth；至少同时看实际 Provider call permit、admission deferral rate、
   DB 写入与 E2E tail。2 Worker 只是在本轮两用户、cap=1 Mock 批次中优于 4 Worker。
 

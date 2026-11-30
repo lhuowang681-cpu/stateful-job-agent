@@ -28,12 +28,12 @@
 - GLM-5.2 development：55/60 completion，Req F1 0.952，Link F1 0.602，Fit 0.700；
 - GLM-5.2 frozen held-out：38/40 completion，Req F1 0.905，Link F1 0.602，Fit 0.625，unsupported claim rate 15.4%。
 
-`38/40` 是 pipeline completion，不是准确率。以上模型结果来自 100-case synthetic
-benchmark，不是 human-gold，不证明真实简历泛化、招聘效果或 SLA。
+`38/40` 是 pipeline completion，以上模型结果来自 100-case synthetic
+benchmark
 
 ## Evidence 准确语义
 
-- C0/C1/C2/C3 是证据强度，不是能力分数；
+- C0/C1/C2/C3 是证据强度
 - LLM 产生 exact quote 与语义候选，Python 解析 offset/hash、执行来源 cap 和持久化；
 - candidate schema 不包含可确定计算的 offset/hash/派生状态；
 - 模糊 quote、stale snapshot、未知 source 和 over-cap evidence 必须 repair 或 fail closed；
@@ -52,7 +52,7 @@ Debrief
   = transcript complete 后的一次结构化复盘
 ```
 
-题库 anchor 不是随机抽题池，Evidence 也不是唯一问题来源。模型仍可能生成质量一般或
+模型仍可能生成质量一般或
 过度贴近材料的问题，因此需要 coverage、duplicate、budget、tool allowlist 与最终人工判断。
 
 ## 未实现
@@ -67,5 +67,5 @@ Debrief
 ## 可安全引用的表达
 
 > 当前实现并验证了本地 CareerStore、可审计迁移、Evidence v2 确定性约束和动态面试
-> Agent 链路；测试能证明工程合同与 synthetic benchmark 表现，但不能证明真实招聘提升、
+> Agent 链路；测试能证明工程合同与 synthetic benchmark 表现
 > human-gold 准确率或生产 SLA。

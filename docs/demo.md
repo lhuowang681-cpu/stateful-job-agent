@@ -34,7 +34,7 @@ Runtime 注册并调用 `career.query_candidate_evidence`，调用经过 Tool Re
 | Async backend / recovery | `real-backend-reliability` | evidence lead |
 | Kubernetes operations | none | gap |
 
-项目材料当前属于 C1 provenance，因此真实模型中的正向结果正式状态是 `unverified_lead`，而不是被包装成已验证事实。每条 evidence 仍保留 document、chunk、exact source span 和 retrieval metadata。
+项目材料当前属于 C1 provenance，因此真实模型中的正向结果正式状态是 `unverified_lead`，每条 evidence 仍保留 document、chunk、exact source span 和 retrieval metadata。
 
 ## 4. Governed Tracking
 

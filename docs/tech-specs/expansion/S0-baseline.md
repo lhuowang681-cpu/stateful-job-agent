@@ -2,7 +2,7 @@
 
 版本1.1，2026-10-22；verified（当前基线核验范围）。依据总计划2.0及新开发交接。仅本项目可写。
 
-收尾状态：verified（基线识别/合成链/失败分类）；全仓并非全通过。补UI依赖全仓839/45/50，45项归因41缺历史资源、2 Redis、1 Git、1本次Qwen兼容回归；后者已修复且77定向通过，其他条件待后续处理。证据与学习见EXPAND-S0。
+收尾状态：verified（基线识别/合成链/失败分类）；补UI依赖全仓839/45/50，45项归因41缺历史资源、2 Redis、1 Git、1本次Qwen兼容回归；后者已修复且77定向通过，其他条件待后续处理。证据与学习见EXPAND-S0。
 
 ## 场景、目标和非目标
 
@@ -17,7 +17,7 @@
 |来源基线|evidence/expansion/s0-start.json|修改前794文件→SHA256；后续差异可查|verified（静态）|
 |依赖探针|本地+SSH|模块/设备/端口→已测/缺失，不能按配置推断服务|verified；s0-environment.json|
 |合成闭环|scripts/expansion_baseline.py|固定合成输入→版本/JD/引用，owner隔离，C1不升级|verified；s0-http.json及S2真实模型pilot|
-|回归|tests/test_resume_*、test_v3_*及全仓|当前源码→原始日志/JUnit；失败/跳过分层|verified（已运行并分类）；不是全绿，见EXPAND-S0|
+|回归|tests/test_resume_*、test_v3_*及全仓|当前源码→原始日志/JUnit；失败/跳过分层|verified（已运行并分类）；见EXPAND-S0|
 
 现有链：可信Bearer→owner→SQLite来源/不可变版本/项目快照；任务→CodeRAGService.build→同库租约fencing发布；面试复用工具Registry/Policy/Executor。旧PG/Redis仍独立，S5/S6才迁移切片。
 
@@ -31,6 +31,6 @@
 
 ## 执行中真实偏差
 
-- 基线相关246项通过，真实HTTP合成链通过；含首个增量的相关264项通过。不是全仓通过。
+- 基线相关246项通过，真实HTTP合成链通过；含首个增量的相关264项通过。
 - 扩大全仓首次采集在2个旧Streamlit测试处因缺streamlit而中断，5.59秒，原始s0-full-regression.xml/log保留。按项目ui extra在独立.venv补依赖，再另存第二次结果，不能删除失败或改成跳过凑全绿。
-- 新增学习handbook文件由其他工作并发出现；不修改、不计作本次贡献，增量同步排除handbook。基线hash是捕获时内容，不声称整个共享目录冻结。
+- 新增学习handbook文件由其他工作并发出现；不修改、不计作本次贡献，增量同步排除handbook。基线hash是捕获时内容

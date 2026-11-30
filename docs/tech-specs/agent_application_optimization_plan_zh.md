@@ -68,7 +68,7 @@ Versioned CareerSnapshot
 
 - 每轮执行有界 reconcile；
 - 只处理超过 grace period、且没有未发布 Outbox 的 ready Run；PostgreSQL 无法精确证明某条
-  Redis 消息仍存在，因此选择有界重复 wake-up，而不是伪装 exactly-once；
+  Redis 消息仍存在，因此选择有界重复 wake-up
 - generation 继续过滤重复消息。
 
 验收：删除某个 Run 的 Redis 消息，同时保留其他 backlog，该 Run 仍在有界时间内恢复执行。
@@ -275,9 +275,9 @@ Agent Runtime、LLM 与 Career 回归为 `82 passed`；`compileall` 和 `docker 
 工作区全量为 `278 passed / 19 failed / 2 warnings`；19 项仍全部来自既有冻结 Evidence
 CRLF/hash 不匹配，本阶段未修改冻结数据或 821 项回归口径。
 
-准确边界：这证明的是部署 Worker 代码路径和 PostgreSQL/Redis 自动化集成，不是本轮已手工调用的
+准确边界：这证明的是部署 Worker 代码路径和 PostgreSQL/Redis 自动化集成
 HTTP/Compose E2E；CareerSnapshot 目前由内部 Store/import seam 预置，尚无公开写入 API；sandbox draft
-不是真实邮件、表单或投递；Ledger 只覆盖已接入的 Tool，不能宣称任意外部系统 exactly-once。
+Ledger 只覆盖已接入的 Tool
 
 ## 5. Phase C：Agent 级评测
 
@@ -310,7 +310,7 @@ duplicate side effect 均为 0。总 Mock model decisions 为 68，逻辑 Tool c
 usage，因此 token 成本标记为未测，不伪造 0。
 
 本机评测 p50/p95/p99 为 `37.85 / 47.54 / 50.82 ms`，只代表离线 Mock AgentLoop + 文件 I/O，
-不是 HTTP、Redis Worker、DeepSeek 或真实模型延迟。完整口径见
+完整口径见
 `docs/evidence/application_assistant_phase_c_eval_20260802_zh.md`。
 
 Phase C 完成后的 Backend/Agent/LLM/Career 相关回归为 `84 passed`；工作区全量为

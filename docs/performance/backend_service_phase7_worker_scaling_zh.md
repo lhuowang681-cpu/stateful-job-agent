@@ -4,7 +4,7 @@
 
 ## 1. 结论
 
-> 解释更正（2026-08-02 审计后）：本实验中的 `per_user cap=1` 是保守配置，不是同一用户必须串行、
+> 解释更正（2026-08-02 审计后）：本实验中的 `per_user cap=1` 是保守配置
 > 绑定 Worker 或使用 tenant shard 的业务合同。数据只证明 Worker 并发高于当时配置 permit 时会产生
 > deferral 与写放大；共享 Redis Stream + 多消费者仍是当前默认设计。
 >
@@ -19,7 +19,7 @@
 - 4 Worker 因同用户 permit 碰撞产生 688 次 admission deferral，下降到 30.01 runs/s；
 - 两个用户最终各成功 100 Run，没有观察到饥饿；
 - 扩容实验发现并修复了 delayed Outbox 过早进入 Redis PEL 导致的约 30 秒尾延迟；
-- 本报告只代表可控 Mock、当前机器和短批次，不代表真实 LLM 吞吐。
+- 本报告只代表可控 Mock、当前机器和短批次
 
 ## 2. 实验合同
 
@@ -85,7 +85,7 @@ claim、写 Attempt/Event/Outbox 后被 admission 拒绝，形成 4.44 attempts/
 | 2 | 2 | 34.33/s | 0 | 8.39 / 8.50 s |
 | 4 | 2 | 5.45/s | 64 | 4.69 / 39.28 s |
 
-该结果证明两个 Worker 可以并行排空。它不构成放宽生产限流的依据：真实 Provider 配额、成本和
+该结果证明两个 Worker 可以并行排空。
 noisy-neighbor 隔离都要求保留 per-user cap。
 
 ## 7. 多用户公平性
@@ -120,9 +120,9 @@ desired_worker_concurrency
   <= min(global_provider_limit, sum(active_user_available_permits))
 ```
 
-它不是通用 autoscaling 公式。实际部署必须按 Provider/profile 配额、真实调用粒度和活跃 Run 测量。
+实际部署必须按 Provider/profile 配额、真实调用粒度和活跃 Run 测量。
 同时观察 deferral rate、Attempt/Run 比、数据库写入、queue depth 和 E2E tail。对于本实验的两个活跃
-用户和 `per_user cap=1`，2 Worker 只是该批次的较优配置，不是多用户架构上限。
+用户和 `per_user cap=1`，2 Worker 只是该批次的较优配置
 
 当前不引入 tenant shard 或公平 dispatcher。只有未来在合理 permit 配置下仍持续观察到配额碰撞与
 饥饿，才重新评估更复杂调度；不能从本次 `cap=1` 实验直接推出该需求。
@@ -143,7 +143,7 @@ desired_worker_concurrency
 - 没有真实模型并发调用，也没有产生额外真实 API 费用。
 - 没有超过两个用户，因此未建立用户数量到最佳 Worker 数的完整曲线。
 - 没有长时间 soak、超过两个用户或热点用户分布。
-- Mock Run 很短，绝对吞吐不能外推到真实 Agent；本实验最可信的是状态、deferral 和尾延迟关系。
+- Mock Run 很短，本实验最可信的是状态、deferral 和尾延迟关系。
 
 ## 12. 验证结果
 

@@ -14,7 +14,7 @@
 | Mock Provider 微基准 | 50,000 次本地结构化 fixture，concurrency=4 | 28,581.56 calls/s | 0.010 ms | 0.030 ms | 0.048 ms | 0% |
 | 真实模型 API | 未调用 | `NOT_PROVEN` | `NOT_PROVEN` | `NOT_PROVEN` | `NOT_PROVEN` | `NOT_PROVEN` |
 
-这些数字不可互换。HTTP 控制面吞吐不代表 Agent 完成速度；Mock Provider 微基准只测本地 JSON/Pydantic fixture 路径，绝不是 LLM 性能。
+这些数字不可互换。Mock Provider 微基准只测本地 JSON/Pydantic fixture 路径
 
 ## 2. 实验配置
 
@@ -44,7 +44,7 @@
 | PostgreSQL | 31.81% | 79.35 MiB |
 | Redis | 4.56% | 10.75 MiB |
 
-瓶颈首先出现在 API/Python 与 PostgreSQL 事务路径，而不是 Redis。这个场景每个 POST 都执行 Run + Event + Outbox 原子事务，并额外写一份短期请求指标。
+瓶颈首先出现在 API/Python 与 PostgreSQL 事务路径，这个场景每个 POST 都执行 Run + Event + Outbox 原子事务，并额外写一份短期请求指标。
 
 ## 4. Worker 与端到端延迟
 
@@ -55,7 +55,7 @@
 - Attempt p50/p95/p99：49.98/60.06/68.04 ms。
 - Run 端到端 p50/p95/p99：25.64/28.83/29.32 秒。
 
-Run 端到端延迟明显大于 Attempt 延迟，是因为 backlog 在 Worker 启动前已经形成。它展示了排队等待，而不是 Provider 慢。按照 Little's Law，同样的单 Worker 吞吐下继续增加到达率会线性扩大在途 Run 和等待时间。
+Run 端到端延迟明显大于 Attempt 延迟，是因为 backlog 在 Worker 启动前已经形成。它展示了排队等待，按照 Little's Law，同样的单 Worker 吞吐下继续增加到达率会线性扩大在途 Run 和等待时间。
 
 Worker 负载阶段资源峰值：
 
@@ -65,11 +65,11 @@ Worker 负载阶段资源峰值：
 | PostgreSQL | 30.58% | 87.38 MiB |
 | Redis | 2.61% | 10.93 MiB |
 
-当前瓶颈是串行 Worker 的完整 Agent/数据库状态路径，不是 Mock Provider 自身。增加 Worker 前必须继续保留 per-user Provider cap、session serialization 和数据库 claim fencing；不能只看 CPU 就无条件水平扩容。
+当前瓶颈是串行 Worker 的完整 Agent/数据库状态路径，增加 Worker 前必须继续保留 per-user Provider cap、session serialization 和数据库 claim fencing；不能只看 CPU 就无条件水平扩容。
 
 ## 5. Queue depth 语义修正
 
-指标首次运行时，原 `queue.depth()` 使用 `XLEN`，ACK 后仍显示 251。这不是 backlog，而是 Stream retained entries。第五阶段将其拆分为：
+指标首次运行时，原 `queue.depth()` 使用 `XLEN`，ACK 后仍显示 251。而是 Stream retained entries。第五阶段将其拆分为：
 
 - `job_agent_queue_depth = consumer group lag + PEL pending`：待处理工作量；
 - `job_agent_queue_pending`：已经投递、尚未 ACK；
@@ -101,4 +101,4 @@ python scripts\seed_backend_load.py --runs 200 --concurrency 8
 - 没有多 Worker 横向扩展曲线；当前只证明单 Worker 基线。
 - 没有长时间 soak test、Redis trim/retention、PostgreSQL I/O 饱和点或网络故障注入。
 - 没有把开发 Header identity 当成生产认证压测。
-- 下一轮应该逐级测试 1/2/4 Worker，并观察 PostgreSQL contention、per-user fairness 和 Provider cap，而不是直接宣称更高并发。
+- 下一轮应该逐级测试 1/2/4 Worker，并观察 PostgreSQL contention、per-user fairness 和 Provider cap

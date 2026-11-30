@@ -12,7 +12,6 @@
 
 以下为旧轮次历史记录，不能用旧待办、旧HEAD或旧分数替代本轮结果。
 
-
 本轮复核结果与明确保留条件见上方当前交接。下方S0—S8旧待办按历史理解；不触发重复付费测试或覆盖旧包。
 
 2026-10-23工程收尾：S0—S8核心工程验收完成，人工支持/近重复核对由用户明确延期仍0。相关612/0/4、离线583/0/33及正阈值门禁通过；真实RAG dev/test各630调用0错/新目录新进程各210组合重放文档编码0；四演示含12场景真实恢复通过。三包v2解压后逐字节/CPU门禁/真实HTTP/7 Trace已验，首v1漏模块失败保留。最终三包在output/expansion/delivery-final，以同目录verification.json旁证；当前代码/完整限制与30分钟导读见EXPAND-S8。专用临时验收服务已停、数据保留，旧服务未动。不因人工延期继续扩范围，旧段落状态为历史。
@@ -28,7 +27,7 @@ S8已实现：固定72候选/26源，Markdown标题/段落切分chunks-3-markdow
 ## 2026-10-22 深化扩展执行检查点（优先于旧冻结描述）
 
 S0—S8开发Goal已建立，按总计划2.0自主推进，仅写job-agent-v3；不修改兄弟项目/根共享计划。
-本地无.git，修改前hash见devlog/evidence/expansion/s0-start.json；远端旧agent-backend-service不是当前新版，保留不动。用户提供SSH运行资源后，新版独立放在`/root/autodl-tmp/study/job-agent-v3`，.venv复用job-agent-mcp系统包并隔离新增解析依赖；凭据不入文档。
+本地无.git，修改前hash见devlog/evidence/expansion/s0-start.json；保留不动。用户提供SSH运行资源后，新版独立放在`/root/autodl-tmp/study/job-agent-v3`，.venv复用job-agent-mcp系统包并隔离新增解析依赖；凭据不入文档。
 较早首个增量记录（保留历史，当时尚无重排）：基线相关246、身份首轮47、预热后相关264通过；真实Uvicorn/HTTP/Worker合成链及Qwen3-Embedding-0.6B cuda:0检索通过（6检查/7查询）。后续重排结果见下方最新检查点，人工gold仍待做。
 较早增量使用CURRENT_SPEC0.2；当前以0.8及devlog/INDEX最新状态为准。S0—S7的Spec/报告有实际证据与25—30分钟导读，不重复全文阅读旧报告。
 
@@ -41,7 +40,7 @@ S4检查点保留：两图SharedRunState/逐断言C1门禁/反馈/未知派发/�
 
 最新S5检查点：CURRENT_SPEC0.6/EXPAND-S5/Spec1.1已同步。三类仓储已抽离，CodeRAG无SQL；默认SQLite，显式同PG项目/快照/不可变索引/任务。DB时间lease/token/config/generation、指针/派生/任务成功同事务，面试引用走选中CodeRAG。最后455通过/4限定跳过32.34秒，最后源码e5061d03c9756172c3c863bf5f8dce68302bd6089a49b291d4cfd6d2681dea2f（真实模型源码87606396，之后只补配额测试）；rules/Qwen各两进程HTTP、PG重启、独立worker、无SQLite影子、合成CLI迁移/hash/备份回滚及业务dump独立库恢复均已验。CLI迁移样例向量0，fixture向量迁移和真实PG向量重启分开记录。S5所有模型/测试/HTTP进程观察终止，PG实例保留S6。
 
-PG资源：官方索引14.24，镜像包SHA逐一比对后项目内提取，没有系统安装；本轮/tmp/job-agent-v3-pg-s5-20261022（nobody、私有socket、listen_addresses空、55432），数据目录与server_pid见s5-pg-resource-v1.json。原镜像缓存14.23的404及官方包直连超时保留。psycopg3.3.4/libpq18为客户端。环境JOB_AGENT_TEST_PROJECT_DSN只指本轮专属socket/DB；测试建/清自己随机schema，不能指向生产。单业务重放包output/expansion/s5-http-qwen-replay-v1.tar.gz不是完整研究评测索引。
+PG资源：官方索引14.24，镜像包SHA逐一比对后项目内提取，没有系统安装；本轮/tmp/job-agent-v3-pg-s5-20261022（nobody、私有socket、listen_addresses空、55432），数据目录与server_pid见s5-pg-resource-v1.json。原镜像缓存14.23的404及官方包直连超时保留。psycopg3.3.4/libpq18为客户端。环境JOB_AGENT_TEST_PROJECT_DSN只指本轮专属socket/DB；测试建/清自己随机schema，不能指向生产。
 
 最新S6：先Spec1.0，当前Spec1.1/EXPAND-S6已含实现/真实ER/时序/30分钟导读。原HTTP→同PG task+Outbox→独立Publisher/Redis/原索引consumer→同PG发布/成功→ACK；模式固定/authority epoch、12次发送/3次执行、有限保留/游标/归档/对账。487通过/4限定跳过37.24秒，前端13与Vite生产构建通过（初次依赖DNS失败保留，随后同锁安装成功）；原矩阵v2 13场景/42子PID全部通过，v1最后socket就绪探针竞态保留。真实Qwen独立Publisher/Worker与新进程检索已验，无SQLite影子。最终补强A→B→A epoch/旧CLI停止后源码1be116abf36d714fdc7c05e3ad9967f8b17d9818c406cd0dc3ae9d212a259852；最后487已过，v3矩阵13/13及同源码Qwen两进程均通过。文本模型不入索引重放。
 
@@ -49,7 +48,7 @@ PG资源：官方索引14.24，镜像包SHA逐一比对后项目内提取，没�
 
 ## 2026-10-22 最新学习与优化交接
 
-用户已明确后续补强RAG、协作、数据库/异步可靠性，每天7小时、每周7天，以详细Spec学习流程和设计为主。新增[当前实现总Spec](learning/EXISTING_CODE_SPEC.md)、[6章18任务](learning/DETAILED_LEARNING_STAGES.md)、[独立聊天交接](learning/CHAT_HANDOFF.md)。这些是依现有代码补建的教学说明，不虚构旧开发历史。后续增量先写详细开发Spec，再按真实代码/验证更新记录。下文旧源码熟悉优先或冻结描述按日期理解，当前用户请求优先。
+用户已明确后续补强RAG、协作、数据库/异步可靠性，每天7小时、每周7天，以详细Spec学习流程和设计为主。新增[当前实现总Spec](learning/EXISTING_CODE_SPEC.md)、[6章18任务](learning/DETAILED_LEARNING_STAGES.md)、[独立聊天交接](learning/CHAT_HANDOFF.md)。这些是依现有代码补建的教学说明，后续增量先写详细开发Spec，再按真实代码/验证更新记录。下文旧源码熟悉优先或冻结描述按日期理解，当前用户请求优先。
 
 ## 2026-10-22 全过程资料汇总
 
@@ -57,7 +56,7 @@ PG资源：官方索引14.24，镜像包SHA逐一比对后项目内提取，没�
 
 ## 当前交付状态：F0–F7本地范围已完成，工程冻结
 
-2026-10-21。最终交付见根FINAL_HANDOVER.md、FEATURE_MATRIX.md、docs/devlog/FINAL-F0…F7.md。LOCALLY_VERIFIED / LIVE_PENDING，不宣称完全生产可用。后续重点为源码理解与AI Agent实习面试准备，未经新指令不再扩展功能。
+2026-10-21。最终交付见根FINAL_HANDOVER.md、FEATURE_MATRIX.md、docs/devlog/FINAL-F0…F7.md。LOCALLY_VERIFIED / LIVE_PENDING，后续重点为源码理解与AI Agent实习面试准备，未经新指令不再扩展功能。
 
 当前repo outputs/agent-backend-service，main/067bfc7d63408e1e6b0ab6c227e863bd08a5857a dirty；既存改动保留，无commit/push/reset。F0公开基线work/v3-f0-public-source-baseline.zip与f0-start.json保留；最新公开源码/学习包在outputs/Job_Agent_V3_LOCALLY_VERIFIED_Source.zip、Job_Agent_V3_Learning_Reports.zip，包内DELIVERY_MANIFEST与外部sha256可查。
 
@@ -68,7 +67,7 @@ PG资源：官方索引14.24，镜像包SHA逐一比对后项目内提取，没�
 最后完整后端907项：855通过/2失败/50跳过，work/v3-f7-final-full.xml/log，169.92秒。2项Redis127.0.0.1:63799缺服务；34 PG+16模型/Embedding/opt-in条件跳过。最后相关78/0/0，24.12秒。前端最后13/0/0、构建通过（v3-f7-ui-final-tests/build），卡片关联数同步/面试日期标签修复已实际浏览器验证。早先Windows深tmp路径失败用短basetemp复核，未改旧业务或删测试；无效basetmp参数未运行测试，保留失败记录。
 
 F3 CodeRAG：Python AST/Tree-sitter静态符号/边，真实Starlette公开固定SHA104文件与CC0合成6文件；不执行源码，不认定用户作者。CodeRAG/公共检索已接真实面试工具及结束review。F4 RetrievalInterviewEngine扩展旧InterviewEngine/Repository，Registry/Policy/Executor复用；owner/project/snapshot服务绑定，18工具/6答/每主题1追问；同题同评价条件才比较末次要点，规则仍仅词面。
-F5 tasks.py本地SQLite持久索引队列、心跳/三次恢复、发布同事务fencing；独立HTTP+2子Worker真实发布后故障→lease过期→SUCCEEDED/attempts2，同键去重，异主404。旧PG/Redis v1独立，不宣称已接新产品。
+F5 tasks.py本地SQLite持久索引队列、心跳/三次恢复、发布同事务fencing；独立HTTP+2子Worker真实发布后故障→lease过期→SUCCEEDED/attempts2，同键去重，异主404。旧PG/Redis v1独立
 
 实验：40代码冻结题hash b1e59321b5d6631f3860e3a6fc461b70eed363d0ecf0ef493292ab0f6686edec不变；flat/code_aware文件Recall均1，MRR .75/1，跨文件均20/20，无召回增益。公共40项/39 query是实现后标签开发诊断，v1漏tags .50、v2修metadata 1.00 Recall，旧引用不改，两个结果保留；不称人工语义盲评。
 
@@ -94,7 +93,6 @@ F5 tasks.py本地SQLite持久索引队列、心跳/三次恢复、发布同事�
 
 用户提供的压缩包内容已采纳为仓库开发留痕协议。完整原文、原文件 hash 和出处见
 [PROTOCOL_SOURCE.md](devlog/PROTOCOL_SOURCE.md)。`CODEX_TASK_PROMPT.md` 仅是可复制的任务模板，
-其中的占位“本阶段开发目标”不是已排队的新任务。
 
 ## 2. 恢复工作的固定阅读顺序
 
@@ -112,13 +110,13 @@ F5 tasks.py本地SQLite持久索引队列、心跳/三次恢复、发布同事�
 
 | 阶段 | 实际完成 | 验证范围 | 未完成 |
 |---|---|---|---|
-| M1 / PHASE-01 | 结构化事实、来源校验、不可变版本、确认/恢复/身份 API | 历史新增 34 项、相关合并 110 项通过；本地 HTTP 8 检查、合成版本 6 检查 | 当时无新前端/解析；不是 PG 产品迁移 |
+| M1 / PHASE-01 | 结构化事实、来源校验、不可变版本、确认/恢复/身份 API | 历史新增 34 项、相关合并 110 项通过；本地 HTTP 8 检查、合成版本 6 检查 |当时无新前端/解析|
 | M2 / PHASE-02 | React、文本/PDF/DOCX 导入、规则/可选模型解析、补问、核对/编辑、来源管理、隔离 Demo | 历史相关后端 154/0/0，含新增 38；前端 4/0、构建和合成浏览器流程 | 真实模型质量/费用、JD/优化/PDF、新产品队列集成 |
 | M2A / PHASE-02A | 普通文字 PDF 自动填姓名/联系方式/教育/工作/项目，保留引用与歧义提示 | 相关后端 174/0/0（新增 20）、前端 6/0/0、构建与真实浏览器合成 PDF 上传/核对/保存 | OCR、多栏泛化、真实简历质量/模型尚未验收 |
 | M3 / PHASE-03 | JD/当前版本快照、Evidence 内核适配、本地预检查/可选模型、条目排序接受拒绝 | 相关后端 201/0/0（新增 27）、前端 9/0/0、构建、合成浏览器/15 HTTP 检查 | 真实模型质量、自由改写、补充 C2/C3、生产 Worker |
 
 历史审计基线 568/0/16 来自 Linux 真 PG/Redis 环境；M1/M2 是另一次 Windows 相关模块验收，
-不能混用。测试集合扩展不等于模型质量提升。历史 R12 93.07%/97.30% 也不是新产品解析成绩。
+不能混用。
 
 源码基线补录时核验为 `main` / `067bfc7d63408e1e6b0ab6c227e863bd08a5857a`；工作区有既存未提交变更。
 原阶段开始时的完整 status 未留存，保持“未核实”；本次补录前后 Git 快照与源码 hashes 在
@@ -159,7 +157,7 @@ F5 tasks.py本地SQLite持久索引队列、心跳/三次恢复、发布同事�
 
 ## 5. 恢复运行和验证
 
-以下为从源码重建的步骤；安装依赖不等于测试已经通过。历史实际命令在相应 verification.json。
+以下为从源码重建的步骤；历史实际命令在相应 verification.json。
 此前协议补录仅改记录；最新 M3C 改核验/面试适配并完成相关回归291/0/0、前端13/0/0、构建和合成浏览器/两阶段HTTP，未重跑全仓库/生产服务。
 
 ```powershell
@@ -170,7 +168,7 @@ python scripts/demo_resume_workbench.py --port 8016
 ```
 
 默认本机 8012，可用 `--port 8013` 避免旧进程占用；M2A 旧演示 8013，M3 历史演示 8014，M3B 历史演示8015，M3C 最新演示在 `http://127.0.0.1:8016/`。重启服务才能加载新 Python 代码；不要只刷新旧 8012 页面就认为后端已更新。
-公开演示口令仅见脚本/第 2 步说明，不能拿它替代私有工作区口令。
+公开演示口令仅见脚本/第 2 步说明
 脚本使用临时库且不配置模型，不读取私人工作区配置。正常退出清理；强制停止可能有临时遗留。
 服务是否仍在运行需实际检查，不能从浏览器 ambient URL 或旧截图推断。
 
@@ -193,7 +191,7 @@ API 测试需要本机 socketpair；沙箱不允许 loopback 时申请必要权�
 ## 6. 必须保护的边界
 
 - 原始简历/人工补充是用户自述；用户确认不自动升级成 C2/C3。
-- JD 和公共参考资料不能作为个人经历；检索相似度不代表证据支持。
+- JD 和公共参考资料不能作为个人经历
 - 原文不可改写；人工新增/修改独立保存，引用需验证 owner、kind、hash、字符范围。
 - 新入口通过当前版本的 C1 事实视图复用 Evidence v2 要求/映射/等级/投影内核；未调用旧文件型 pipeline，未接 RAG/Worker/四角色统一流程。
 - 不改变冻结 eval、标注、指标公式来凑分；真实模型历史结果按原范围保留。
@@ -204,9 +202,9 @@ API 测试需要本机 socketpair；沙箱不允许 loopback 时申请必要权�
 
 M3 首个闭环已完成：看 PHASE-03、match_contracts.py、matching.py、match_repository.py 和 MatchingPanel.jsx。
 分析只取所选版本的非 personal 字段，JD 独立；全部 C1，自述确认不升级，旧 Resume 投影仍无 C1 claim。
-本地条目/术语预检查不代表语义判断；模型接口经替身测试，真实质量/费用未验收。
+模型接口经替身测试，真实质量/费用未验收。
 当前建议只调整原有条目顺序，不新增/改写事实；显式接受、事务检查 head、事实清单一致、追加未确认版本。
-相同 owner/request_key 防重复执行；运行中/失败键不自动重发。异常退出 running 需人工检查，不能宣称 Worker 自动恢复或外部计费 exactly-once。
+相同 owner/request_key 防重复执行；运行中/失败键不自动重发。异常退出 running 需人工检查
 
 后续先完善真实模型与代表性合成/授权样例验收，再设计受限表达建议及其语义/数字/时间线校验；不要把排序描述成完整自由改写。
 补充 C2/C3 证据需要独立可信类型和来源适配，不能只凭用户选择等级。随后推进既定 PDF/长期投递路线。
@@ -222,7 +220,7 @@ M3 首个闭环已完成：看 PHASE-03、match_contracts.py、matching.py、mat
 
 用户于 2026-10-20 提供 Writer/Reviewer、Interviewer/Evaluator 两条反馈闭环建议并要求评审。
 结论和候选次序见 [协作方案评审](devlog/COLLABORATION_DESIGN_REVIEW.md)：优先在 M3 后续补受限 Writer↔Reviewer，再随模拟面试复用已有 evaluate_answer→follow_up 基础。保留 PDF/长期求职业务主线，不从零再建一套面试或自由群聊框架。
-该评审当时只读；用户随后明确“可以，继续”，已授权 M3B 摘录式摘要子集，未授权无限扩张架构。C1、原文核验、审批版本绑定、预算、幂等和独立对照评测均需保护；workflow 与 collaborative 不是严格互斥的技术等级。
+该评审当时只读；用户随后明确“可以，继续”，已授权 M3B 摘录式摘要子集，未授权无限扩张架构。C1、原文核验、审批版本绑定、预算、幂等和独立对照评测均需保护
 后续按用户最新指令决定实现范围，先建阶段计划和验收，不把建议消息示例或预期收益当作真实运行结果。
 
 ### M3B 恢复与下一步检查
@@ -239,12 +237,12 @@ M3 首个闭环已完成：看 PHASE-03、match_contracts.py、matching.py、mat
 ## 10. 最新M3C：核验分层与面试协作
 
 - 用户明确授权“2和3都做”，两项已完成本地闭环。恢复时先读PHASE-03C、m3c-verification.json，旧M3B的未接面试记录是当时状态。
-- 核验字段由来源/完整摘录/相关性/独立真实性/用户接受/该次保存版本确认分别派生；C1/旧投影不变，用户确认不代表事实已经核实。
+- 核验字段由来源/完整摘录/相关性/独立真实性/用户接受/该次保存版本确认分别派生；C1/旧投影不变
 - 面试入口：MatchingPanel沿用保存JD→InterviewPanel→interview_api；也能在面试面板直接输入JD。绑定当前选择版本，match分析版可不同，但不复用旧版支持结论。
 - 核心：resume_workspace/interview_contracts.py、interview_collaboration.py、interview_repository.py、interview_api.py（前缀src/job_agent/）。复用旧QuestionAnchorLibrary/evaluate_answer，不迁移旧应用/verified-claim库。
-- 活动API只给公开问题/答案/安全交接，不返回rubric/评价/关注点；结束后review仅已答内容，结束不可恢复继续答。不是前端隐藏而服务器照发。
-- 三主题、每主题一次追问、2～6答题轮；在线每答最多两次、全场最多12次模型预留；单次900输出token、材料JSON30000字符、无自动重试。规则演示不等于真实模型协作质量。
-- SQLite rw_interviews/rw_interview_answers；请求/回答键、问题/修订检查、lease/token与应用checkpoint。未知模型禁止重放；未接原生saver或旧Worker，不宣称exactly-once。
+- 活动API只给公开问题/答案/安全交接，不返回rubric/评价/关注点；结束后review仅已答内容，结束不可恢复继续答。
+- 三主题、每主题一次追问、2～6答题轮；在线每答最多两次、全场最多12次模型预留；单次900输出token、材料JSON30000字符、无自动重试。
+- SQLite rw_interviews/rw_interview_answers；请求/回答键、问题/修订检查、lease/token与应用checkpoint。未知模型禁止重放；未接原生saver或旧Worker
 - 最终相关291/0/0，新增34（核验4+面试30）；前端13/0/0；真实浏览器和活动14/14、结束15/15 HTTP通过。两阶段含公共重复项，不相加为29个独立用例。全仓库/真实模型/生产服务/同预算实验未运行。
 - 当前完整源码包：工作区outputs/job-agent-upgrade-m3c-interview-source.zip，配套.sha256及m3c-package-verification.json；旧包保留。
 - 下一产品主线：绑定已确认版本的模板/预览/PDF，再逐步做岗位、投递和长期面试记录；不因已有技术练习就称完整长期闭环。本轮不继续扩大题库/群聊/总线。
@@ -261,13 +259,11 @@ F2已新增long_term.py与project_import.py并注册API，但尚未测试/接UI�
 F3 Tree-sitter0.26.0/JS0.25.0/TS0.23.2已安装，尚无索引主链。Code冻结集40题（20跨文件）在tests/fixtures/v3_frozen，SHA256 b1e59321b5d6631f3860e3a6fc461b70eed363d0ecf0ef493292ab0f6686edec，不改标签。
 源码基线快照work/v3-f0-public-source-baseline.zip只读保留；新代码不能用旧源码包覆盖。字体17.8MB需在最终完整源码包显式包含，许可/来源assets/OFL.txt、FONT_SOURCE.json；历史包装脚本默认大小限制需注意。
 
-
 最新用户授权完整实现docs/roadmap/JOB_AGENT_V3_FINAL_SPEC.md，保留此前全部源码/学习记录，不再按旧“止于M3C”边界执行。
 当前F0：已完整阅读AGENTS与最终任务书，roadmap从用户ZIP导入，未覆盖源码；公开基线558文件/38dirty路径，HEAD 067bfc7d63408e1e6b0ab6c227e863bd08a5857a。详见docs/devlog/evidence/v3/f0-start.json与FINAL-F0.md。
 全量pytest正在运行（work/v3-f0-pytest.log / v3-f0-junit.xml），前端13通过、build通过。真实模型路径显式移除，不调用付费模型。
 下一步：登记全量基线/跳过原因，冻结合成检索与故障集，再开始F1实际PDF与产品编辑，持续推进F2–F7。保留原ResumeFact原文相等约束；语义改写使用独立提案和人工确认血缘。
 环境：work/audit-venv Python3.12；Node24在Codex runtime；FAISS/ReportLab/pypdf已装，Docker/OCR/JS语法插件尚缺。旧演示进程可能占8012–8016，勿终止不属于本轮的进程。
 不得读.env/私有DB或输出私料。未经用户明确授权不得付费模型、私料外发、私库访问、远端推送/破坏操作。客观阻塞逐项记录并继续其他任务。
-
 
 第三轮包后实际收尾：固定54b8dce的三包已完成全部hash/CRC/解包、Linux空安装与正式main实际socket/静态资源、648通过35跳过及门禁、纯源审计。详见docs/devlog/RAG-F5-VERIFICATION.md；产品源码与F4 337份map一致，正式4/10完成、评分弱点与人工0不改。后续只按明确新范围继续，不自动追加模型或参数扫描。

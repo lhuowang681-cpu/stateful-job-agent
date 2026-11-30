@@ -1,6 +1,6 @@
 # 从零理解 Job Agent 异步 Backend Service
 
-状态：第六阶段已完成 DeepSeek Flash 小规模真实 Canary；这证明适配链路可用，不证明真实模型容量或 SLA，也不把 Mock 数据冒充真实 LLM 结果。
+状态：第六阶段已完成 DeepSeek Flash 小规模真实 Canary；这证明适配链路可用
 
 ## 1. 为什么需要异步任务
 
@@ -71,7 +71,7 @@ execute only if:
   claim succeeds
 ```
 
-至少一次投递不等于至少一次副作用。消息可重复，业务执行必须靠数据库 claim、generation、checkpoint 和 Tool 幂等收敛。
+消息可重复，业务执行必须靠数据库 claim、generation、checkpoint 和 Tool 幂等收敛。
 
 ### 代码
 
@@ -79,7 +79,7 @@ execute only if:
 - 第二阶段进程内队列：`queueing.py`
 - 第三阶段实现：`redis_streams.py` 使用 consumer group、PEL、`XACK`、`XAUTOCLAIM`；PostgreSQL claim 仍决定是否执行。
 - Phase B 非幂等边界：`tool_operations.py` 用稳定 operation ID 和持久化 receipt 收敛副作用；
-  `AgentLoop` Checkpoint 在无 receipt 的崩溃窗口阻止重放。这里的正确结果是 `UNCERTAIN`，不是猜测成功或失败。
+  `AgentLoop` Checkpoint 在无 receipt 的崩溃窗口阻止重放。这里的正确结果是 `UNCERTAIN`
 
 ## 4. Outbox
 
@@ -110,7 +110,7 @@ Outbox 不提供 Tool exactly-once；它只关闭“业务事务成功但唤醒�
 
 ### 直觉
 
-队列不是无限仓库。到达速度长期大于处理速度时，增加 Worker 只会把压力转移给 Provider，最终形成 429、超时和重试风暴。
+到达速度长期大于处理速度时，增加 Worker 只会把压力转移给 Provider，最终形成 429、超时和重试风暴。
 
 ### 合同 / 公式
 
@@ -127,11 +127,11 @@ capacity exceeded -> 429 + Retry-After
 
 ### 代码
 
-- 第二阶段：只实现 user-scoped ownership，没有声称容量治理。
+- 第二阶段：只实现 user-scoped ownership
 - Phase A 加固：`RunService + PostgresRunRepository` 在创建事务内执行 per-user/global QUEUED
   admission，超限返回 `429 + Retry-After` 且不创建 Run；幂等重复先返回原 Run。
-- `AdmissionControlledProvider` 把 Redis permit 限定在一次真实 Provider 调用，而不是整个
-  Agent Run。per-user 数值是部署容量参数，不是“同一用户只能串行”的业务语义。
+- `AdmissionControlledProvider` 把 Redis permit 限定在一次真实 Provider 调用
+  Agent Run。per-user 数值是部署容量参数
 - Redis 在 acquire 前不可用时 fail closed，不绕过限流直接打 Provider；调用完成后的
   release/circuit 记录是 best effort，permit 仍由 TTL 有界回收。
 
@@ -165,7 +165,7 @@ retry only if:
 - `provider_admission.py` 已实现用户级 429 cooldown 与 Provider 级 circuit。只有
   timeout/transport/明确协议故障影响 circuit；本地 input、Checkpoint、credential 错误不计入。
 - `failures.py` 实现 Run attempt 的有界 retry budget；`tool_operations.py` 已为接入的 sandbox
-  非幂等 Tool 实现 operation ledger。它不自动覆盖其他 Tool，更不代表第三方系统 exactly-once。
+  非幂等 Tool 实现 operation ledger。它不自动覆盖其他 Tool
 
 ## 7. 数据库事务
 
@@ -214,7 +214,7 @@ WAITING_APPROVAL requires:
   compatible Agent checkpoint
 ```
 
-只有 `RUNNING` 没有 checkpoint，不能证明某个 Tool 没执行；只有 checkpoint 没有业务状态，API 也不知道应不应该继续调度。
+只有 `RUNNING` 没有 checkpoint，只有 checkpoint 没有业务状态，API 也不知道应不应该继续调度。
 
 ### 代码
 
@@ -229,7 +229,7 @@ WAITING_APPROVAL requires:
 
 ### 直觉
 
-长任务即使每秒只有少量新请求，也可能积累大量在途 Run。HTTP QPS 低不等于系统压力低。
+长任务即使每秒只有少量新请求，也可能积累大量在途 Run。
 
 ### 合同 / 公式
 
@@ -305,7 +305,7 @@ p99 = 排序后第 99 百分位
 | `service.py` | 为什么只有首次 create-or-get 才发布消息 |
 | `repository.py` | 为什么每个用户查询都必须先带 `user_id` |
 | `queueing.py` | 为什么它只是 Tracer，不能假装 Redis 可靠性 |
-| `worker.py` | 为什么消息到达不等于获得执行权 |
+| `worker.py` | — |
 | `execution.py` | 如何复用现有 Runtime，为什么结果要做安全投影 |
 | `api.py` | 为什么身份不能从 JSON body 获取 |
 | `tests/test_backend_service.py` | 哪些多用户、幂等和异步合同已经被机器证明 |
@@ -322,13 +322,13 @@ p99 = 排序后第 99 百分位
 | `scripts/benchmark_mock_provider.py` | 如何建立 Mock Provider 微基准并明确其外推边界 |
 | `docs/performance/backend_service_phase5_report_zh.md` | p50/p95/p99、资源数据、瓶颈和 `NOT_PROVEN` 结论 |
 | `src/job_agent/llm/providers/deepseek_compatible.py` | 为什么真实 Provider 必须固定 endpoint/model 边界并保留 Schema 校验 |
-| `worker_main.py` 的 `RoutedExecutionAdapter` | 为什么 Provider 选择来自持久化 Run，而不是 Redis 消息或 HTTP 进程内变量 |
+| `worker_main.py` 的 `RoutedExecutionAdapter` |为什么 Provider 选择来自持久化 Run|
 | `metrics.py` 的 `job_agent_provider_tokens_total` | 如何只聚合 input/output token 而不泄漏 prompt、response 或用户标识 |
 | `docs/performance/backend_service_phase6_deepseek_canary_zh.md` | 真实 Canary 的已测事实、不可追溯项和禁止外推边界 |
-| `scripts/seed_backend_load.py` | 如何用两个用户和唯一 batch 构造可审计 backlog，而不是混用旧 Run |
+| `scripts/seed_backend_load.py` |如何用两个用户和唯一 batch 构造可审计 backlog|
 | `scripts/report_backend_load.py` | 如何区分成功数、Attempt 写放大、admission deferral、queue wait 与 E2E |
 | `postgres_repository.py::pending_dispatches` | 为什么延迟 Run 到期前不能进入 Redis Stream/Pending Entries List |
-| `docs/performance/backend_service_phase7_worker_scaling_zh.md` | 为什么 4 Worker 可能比 2 Worker 慢，以及公平完成不等于高效调度 |
+| `docs/performance/backend_service_phase7_worker_scaling_zh.md` |为什么 4 Worker 可能比 2 Worker 慢|
 | `redis_streams.py`、`outbox.py` | 为什么 Redis 可重复、可丢失，而数据库仍能恢复唤醒 |
 | `reliable_worker.py` | lease、heartbeat、fencing、ACK 的正确顺序 |
 | `checkpoint_adapter.py` | 如何复用现有 Checkpoint Schema，并用 active Attempt fencing 拒绝旧 Worker 写入 |
@@ -340,7 +340,7 @@ p99 = 排序后第 99 百分位
 | `tests/test_backend_service_reliability.py::test_application_tool_crash_recovers_to_run_and_ledger_uncertain_without_replay` | Tool 已执行但 receipt 未写入时，为什么恢复必须停在 UNCERTAIN 且不能重放 |
 | `application_evaluation.py` | 如何把 Tool、Approval、Grounding、Checkpoint、重复副作用和 UNCERTAIN 变成可计算 hard checks |
 | `data/eval/application_assistant_phase_c_cases.json` | 为什么正常任务与预期故障必须分开标注，避免把安全停止算成普通失败 |
-| `docs/evidence/application_assistant_phase_c_eval_20260802_zh.md` | 为什么 24/24 Mock 合同通过不能外推为真实 LLM 准确率或 API 性能 |
+| `docs/evidence/application_assistant_phase_c_eval_20260802_zh.md` | — |
 | `contracts.py::RunDebugView`、`postgres_repository.py::get_debug_view` | 如何在不暴露 private payload 的前提下关联 Run、Attempt、Approval、Checkpoint、Tool operation 和 Event |
 | `docs/evidence/backend_service_phase_d_debug_smoke_20260802_zh.md` | 单请求 Smoke 能证明什么，以及为什么不能替代大规模故障矩阵 |
 | `docs/performance/backend_service_final_fault_matrix_20260802_zh.md` | 如何分开报告正常吞吐、预期拒绝、组件停机、恢复时间和未证明边界 |
@@ -350,7 +350,7 @@ p99 = 排序后第 99 百分位
 
 ## 13. 面试追问
 
-1. 为什么创建 Run 返回 `202` 而不是 `200` 或 `201`？
+1. 为什么创建 Run 返回 `202`
 2. `202` 能否证明任务最终一定执行？为什么？
 3. 为什么 Idempotency-Key 必须和 `user_id` 组成作用域？
 4. 同一个 key 对应不同 payload 时为什么不能直接返回旧 Run？
@@ -370,10 +370,10 @@ p99 = 排序后第 99 百分位
 18. Redis 暂时不可用时为什么 Run 真相不能只存在 Redis？
 19. PostgreSQL COMMIT 附近连接断开时，为什么不能直接重试整个事务？
 20. 如何证明用户 A 无法通过 run_id 枚举用户 B 的任务？
-21. 为什么跨用户资源访问返回 404 而不是 403？
+21. 为什么跨用户资源访问返回 404
 22. per-user cap 与 global cap 为什么需要同时存在？
 23. 用 Little's Law 如何估算长耗时 Run 的平均在途数量？
-24. 为什么 Mock Provider 压测结果不能写成真实 LLM 吞吐？
+
 25. HTTP p99、Provider p99 和 Run p99 为什么是三个不同指标？
 26. 如果未来增加共享 workspace，哪些 user-owned 约束需要版本化迁移？
 27. 为什么 Worker 数超过“活跃用户数 × per-user permit”后可能只增加 deferral？

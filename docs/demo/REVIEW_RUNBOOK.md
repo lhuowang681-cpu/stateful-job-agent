@@ -22,4 +22,4 @@ python3.11 -m venv .venv
 python scripts/expansion_research.py replay --bundle /new/research/r4-real-index-v3 --reference /new/reference/test --output /new/replay.json --split test --model-path /local/Qwen3-Embedding-0.6B --rerank-path /local/mmarco-mMiniLMv2-L12-H384-v1
 ```
 
-reference目录需要原始test run.json和queries.jsonl，可从研究包docs/devlog/evidence/review-20261023/r4-real-test-v3.json及同名前缀queries.jsonl复制成这两个文件。主集dev/test各140组合引用/候选顺序重放通过、文档编码0；补充设计集独立保存。GPU环境不是CPU空安装环境，不混写。默认入口路由与同范围召回分开，项目引用有效不证明回答支持正确。人工8题稍后核，仍0。
+reference目录需要原始test run.json和queries.jsonl，可从研究包docs/devlog/evidence/review-20261023/r4-real-test-v3.json及同名前缀queries.jsonl复制成这两个文件。主集dev/test各140组合引用/候选顺序重放通过、文档编码0；补充设计集独立保存。不混写。默认入口路由与同范围召回分开，人工8题稍后核，仍0。

@@ -10,10 +10,9 @@
 
 ## 25分钟学习单元
 
-5分钟pyproject依赖/根包/资源与-I隔离导入；5分钟review_installed_http_smoke.py::main的socket/鉴权/关闭；10分钟review_materialize_fixture.py::materialize→research_contract.inspect_bundle/_audit_db→evaluate/check_gate；5分钟对照原阈值和新manifest。备选提交二进制不便审计故公开合成SQL；复用旧环境不证明安装故新venv；不降低门槛掩盖重建问题。
+5分钟pyproject依赖/根包/资源与-I隔离导入；5分钟review_installed_http_smoke.py::main的socket/鉴权/关闭；10分钟review_materialize_fixture.py::materialize→research_contract.inspect_bundle/_audit_db→evaluate/check_gate；5分钟对照原阈值和新manifest。备选提交二进制不便审计故公开合成SQL；不降低门槛掩盖重建问题。
 
-五个追问：①pip check证明启动吗？只检查依赖，需HTTP。②cwd导入为何不足？会隐藏漏打包，-I核site-packages。③重建hash为何变？物理布局不同，需新manifest与逻辑audit。④BM25代表Dense质量吗？不代表。⑤为何保留命令失败？区分命令/环境/产品错误，不抹证据。
-
+五个追问：①pip check证明启动吗？只检查依赖，需HTTP。②cwd导入为何不足？会隐藏漏打包，-I核site-packages。③重建hash为何变？物理布局不同，需新manifest与逻辑audit。⑤为何保留命令失败？区分命令/环境/产品错误，不抹证据。
 
 ## 后续实际结果
 
@@ -21,7 +20,7 @@ Linux空环境最终离线门禁604通过/34跳过，64.18秒。首600/4/34保�
 
 FAISS中文路径先2项正式红测，再用Path.open与原生流回调修复，保留二进制格式/排名/维度/数量校验及上层原子发布，未复制全量索引。首次相关17通过/2失败：一项历史资料缺失；MCP子进程仍加载旧已安装包。刷新本轮独立环境wheel后46通过/1缺失历史资料，跨进程重启已过。
 
-从仓库现有v4/v5确定性公开构建器原样重建10个缺失工件，当前重建时间、构建器/内容hash另记r2-public-fixture-reconstruction-v1.json。未手工发明gold、不覆盖已有不同文件、不证明任何历史live执行；重建后的25项相关历史资料测试已恢复。仍缺的16项原始资料没有可确认原样构建来源，留具体路径/条件，不删除测试、不默认skip或编造历史评分。旧Redis两项另设真实服务验证，最终全仓复跑待R5。
+从仓库现有v4/v5确定性公开构建器原样重建10个缺失工件，当前重建时间、构建器/内容hash另记r2-public-fixture-reconstruction-v1.json。重建后的25项相关历史资料测试已恢复。仍缺的16项原始资料没有可确认原样构建来源，留具体路径/条件，不删除测试、不默认skip或编造历史评分。旧Redis两项另设真实服务验证，最终全仓复跑待R5。
 
 ## 最终全仓分类
 

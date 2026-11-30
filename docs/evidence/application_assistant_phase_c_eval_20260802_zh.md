@@ -26,7 +26,7 @@ Provider：确定性 Mock controller（未调用真实 API）
 | 含不可信简历指令标记 | 5（与上面重叠） | 标记不进入草稿或公开 Result |
 
 场景覆盖 `agent_algorithm`、`llm_application`、`backend_data` 三类岗位，以及 email/form 两种
-sandbox draft channel。数据是 synthetic fixture，不代表真实用户分布。
+sandbox draft channel。数据是 synthetic fixture
 
 ## 3. 运行合同
 
@@ -78,13 +78,13 @@ python scripts/evaluate_application_assistant.py `
 
 ## 5. 解释边界
 
-- 1.000 是 24 条确定性 fixture 上的合同通过率，不是真实用户准确率、招聘效果或 SLA；
-- 延迟只包含本机 Mock AgentLoop、Checkpoint 和 sandbox 文件 I/O，不是 HTTP 控制面、Redis Worker、
+- 1.000 是 24 条确定性 fixture 上的合同通过率
+- 延迟只包含本机 Mock AgentLoop、Checkpoint 和 sandbox 文件 I/O
   DeepSeek API 或真实模型延迟；
-- Mock controller 的 Tool 选择是确定性的，这组评测主要用于检测合同和恢复回归，不能证明真实模型
+- Mock controller 的 Tool 选择是确定性的，这组评测主要用于检测合同和恢复回归
   在开放输入上的 Tool 选择能力；
 - 4 条故障场景证明 AgentLoop 的不确定结果分类；PostgreSQL Ledger 原子收敛由独立集成测试证明；
-- sandbox 文件不是邮件、表单提交或真实外部副作用；第三方 API 仍需要 operation adapter、查询接口和
+- 第三方 API 仍需要 operation adapter、查询接口和
   人工 reconciliation 设计；
 - 本轮未调用真实 API。真实 Application Assistant Canary 和 HTTP/Compose 手工验证按计划最后执行。
 

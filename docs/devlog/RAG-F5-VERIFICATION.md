@@ -10,10 +10,9 @@
 
 真实项目示例为T2→learn-d633d6a52d665c4eaf01620def8602e0→interview-6a3126a107c64cac9a4e09f8d342a7a0-q1，保留ev-12a77b9f9ec277491539ad73a8dd与snapshot-c5ecad8ff0e244b5b6131f8d9ae668c4，新场空回答历史并生成3新观察。全部操作是合成人设，生成是实际7B；不把同题同答再练当真人学习提升。
 
-实际复现入口为包旁rag_round3_verify.py（同项目scripts下亦跟踪），创建新目录验证三包、空环境安装、-I正式main真实socket鉴权/解析/接受、全部前端资源、CLI、解压源码HTTP/7Trace、稳定离线门禁及纯源审计。每一步的returncode/日志和依赖freeze与平台在同目录记录。脚本不是包内旧快照的一部分，源包身份不会因此变更。
+实际复现入口为包旁rag_round3_verify.py（同项目scripts下亦跟踪），创建新目录验证三包、空环境安装、-I正式main真实socket鉴权/解析/接受、全部前端资源、CLI、解压源码HTTP/7Trace、稳定离线门禁及纯源审计。每一步的returncode/日志和依赖freeze与平台在同目录记录。源包身份不会因此变更。
 
-首次空安装新环境v1：PyPI依赖元数据逐项下载，360秒超时，未进入pip-check/HTTP/门禁；源包完整解压与337源码身份已过，不当运行通过。原verification及安装日志保留为f5-verification-failed-v1.json/f5-fresh-install-failed-v1.log。改用机器既有uv并发下载，在全新v2环境按相同Linux观察约束安装，原v1不覆盖；这是安装工具调整，不是产品依赖/模型或质量口径变更。
-
+首次空安装新环境v1：PyPI依赖元数据逐项下载，360秒超时，未进入pip-check/HTTP/门禁；源包完整解压与337源码身份已过，不当运行通过。原verification及安装日志保留为f5-verification-failed-v1.json/f5-fresh-install-failed-v1.log。改用机器既有uv并发下载，在全新v2环境按相同Linux观察约束安装，原v1不覆盖；这是安装工具调整
 
 ## 实际最终结果
 

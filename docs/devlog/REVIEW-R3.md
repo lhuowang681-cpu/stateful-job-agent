@@ -2,7 +2,7 @@
 
 2026-10-23，模型pilot与冻结比较已执行，最终源码与固定引用签出见本文末及R5。用户授权适量DeepSeek合成材料测试；密钥隐藏输入且仅进程内存。实际请求/返回模型字段deepseek-flash，服务商管理版本，thinking disabled，JSON模式，不推断精确权重。账单金额未知，实际usage保留。
 
-首3例/6调用均照抄；提示澄清source始终为首稿改写对象，空candidate_clauses只是历史为空，版本review-r3-rewrite-1；同3例第二批仍照抄。第三批4例/8调用，在有冗余主语的两个正例取得合法非照抄改稿；两项无依据成果/生产部署仍needs_input，事实门禁未放松。学习前两批各2调用，评价/来源观察成功，再练习409 retrieval_interview_not_configured。测试错误地显式传普通InterviewEngine，改用产品默认RetrievalInterviewEngine后第三批12调用跑通五种回答与完整真实HTTP闭环：回答→评价/追问→结束→观察→用户纠正→复核/安排→同题空历史新场→再回答/结束/新观察。是API+SQLite+固定合成题目，不是PG项目RAG或人工语义核查。
+首3例/6调用均照抄；提示澄清source始终为首稿改写对象，空candidate_clauses只是历史为空，版本review-r3-rewrite-1；同3例第二批仍照抄。第三批4例/8调用，在有冗余主语的两个正例取得合法非照抄改稿；两项无依据成果/生产部署仍needs_input，事实门禁未放松。学习前两批各2调用，评价/来源观察成功，再练习409 retrieval_interview_not_configured。测试错误地显式传普通InterviewEngine，改用产品默认RetrievalInterviewEngine后第三批12调用跑通五种回答与完整真实HTTP闭环：回答→评价/追问→结束→观察→用户纠正→复核/安排→同题空历史新场→再回答/结束/新观察。是API+SQLite+固定合成题目
 
 独立真实改写HTTP4调用：awaiting_approval，显式合成用户审批生成新C1，原hash保持且truth未核实；同次面试active并反馈改问。见evidence/review-20261023/deepseek-final-rewrite-http-v1.json。所有失败pilot保留，不覆盖旧实验。
 
@@ -16,7 +16,7 @@
 |自修订|11/30|9|10|11/11|
 |Writer/Reviewer|21/30|9|0|21/21|
 
-通过稿相对原文均有变化，但全部仍为共同首稿文本。通过率差异来自来源映射/审查，而非之后改稿更好；不声称协作产生更优文案。同一模型两角色不等于独立事实核实。人类有用性、语义准确率、账单金额null。原输出/usage/时延/门禁/shared_first_output_hash见deepseek-comparison-v2.json，汇总deepseek-comparison-summary-v2.json。
+通过稿相对原文均有变化，但全部仍为共同首稿文本。通过率差异来自来源映射/审查，而非之后改稿更好；人类有用性、语义准确率、账单金额null。原输出/usage/时延/门禁/shared_first_output_hash见deepseek-comparison-v2.json，汇总deepseek-comparison-summary-v2.json。
 
 ## 30分钟学习单元
 
@@ -24,7 +24,7 @@
 
 状态/数据：source+JD→共同真实首稿→单Writer映射或两类审查→同硬门禁→候选；source_hash绑定源码，prompt版本绑定行为，shared_first_output_hash绑定响应，actual_calls只计派发；unknown不自动重试。备选独立生成各首稿会混入随机性，故共享；降低门禁制造正例不可取，故保留约束；不以候选通过率填人类质量。
 
-五个追问：①为何共享首稿？隔离生成随机性。②通过率高是否文案更好？本次通过稿文本相同，仅映射/审查不同。③双角色是否独立真值？不是，只隔离角色。④为何不放宽门禁？会制造事实扩张。⑤成本怎么算？真实网络100次，归因不可重复计费，金额未知。
+五个追问：①为何共享首稿？隔离生成随机性。②通过率高是否文案更好？本次通过稿文本相同，仅映射/审查不同。只隔离角色。④为何不放宽门禁？会制造事实扩张。⑤成本怎么算？真实网络100次，归因不可重复计费，金额未知。
 
 ## 最终源码与固定引用补测
 

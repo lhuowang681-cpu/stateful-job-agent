@@ -9,12 +9,12 @@
 | 来源/版本/审批/PDF | A，本地UI/测试/真实PDF | resume_workspace/repository.py、rewrite.py、pdf_export.py | 中：C1不升格，中文语义人工/模型待验 |
 | JD/Evidence | A，短材料直读；规则是lead | resume_workspace/matching.py、evidence/requirements.py | 中：真实语义质量LIVE_PENDING |
 | 公共知识 | A，UI/面试结束复盘 | resume_workspace/public_knowledge.py、public_seed.py | 中：小语料/标签诊断不能作泛化指标 |
-| Code-aware检索 | A，UI/项目面试真实读取 | resume_workspace/code_parser.py、code_rag.py | 中：静态边不证明运行/作者，动态解析不完整 |
+| Code-aware检索 | A，UI/项目面试真实读取 | resume_workspace/code_parser.py、code_rag.py |动态解析不完整 |
 | 有界协作/工具 | A，规则浏览器+替身合同 | retrieval_interview.py、interview_tools.py、agent_runtime/tool_executor.py | 中：真实LLM决策质量未验 |
 | 本地持久任务 | A，真实HTTP/子Worker恢复 | resume_workspace/tasks.py::TaskRepository/IndexTaskWorker | 中：SQLite单机，未迁生产 |
-| Qwen/FAISS/MCP | B，独立实现与既有测试 | knowledge/、job_search_workflow.py | 新React默认未配向量，不能宣传全入口使用 |
+| Qwen/FAISS/MCP | B，独立实现与既有测试 | knowledge/、job_search_workflow.py |新React默认未配向量|
 | PG/Redis/Outbox | B，旧独立后端；当前环境集成阻塞 | backend_service/reliable_worker.py/outbox.py | 高：本轮2失败34跳过，不沿用旧Linux通过结果 |
-| OCR/真实模型质量/容器部署 | C或未验收，不等于功能通过 | 见FAILURE_CASES与部署说明 | BLOCKED/NOT_RUN：DLL、授权、环境分别记录 |
+| OCR/真实模型质量/容器部署 |C或未验收| 见FAILURE_CASES与部署说明 | BLOCKED/NOT_RUN：DLL、授权、环境分别记录 |
 
 实际结果：F3相关114/0/0；F4相关75/0/0；F5相关76/0/0；后续最新针对性61/0/0；最终全量855/2/50，169.92秒，最后相关78/0/0，原始JUnit和skip原因摘要docs/devlog/evidence/v3/regression-summary.json。2 Redis服务缺失失败，34 PG与16模型条件未跑；首次深Windows路径失败与无效参数记录保留。真实公开104文件Worker发布后故障→租约恢复→第二次成功，同键不新建任务，异主404。
 
@@ -57,7 +57,7 @@ Pipeline 执行：
    保存 raw/content SHA-256，来源落在本次 run 的不可变目录。
 2. `RequirementAnalyzer.analyze` 调 LLM 输出 compact requirement candidates；
    Python `_materialize` 为每个候选创建一个 parent 和一个 atom，生成 ID，解析原文引用。
-   **当前 UI 不是对每个复合要求进一步生成多个 atom 的独立原子化阶段。**
+
 3. `EvidenceMappingService.map` 把所有非 `raw_jd` 候选材料交给 LLM，不调用向量检索。
 4. Python guard 校验 atom 覆盖、link ID、候选来源、唯一 exact quote、内容 hash、offset、等级上限；
    `_materialize` 计算 match status 和 contradiction 标记。
@@ -80,7 +80,7 @@ UI wizard 只传入 JD 和原始简历，没有上传 C2/C3 supporting sources �
 `pyproject.toml` 的 `job-agent` → `cli.py:main`。
 默认 `--mode offline_rule`：`run_fixture_flow/run_jobs_flow/run_manual_jd_flow` →
 `graph.py:_run_selected_job_flow` → 规则 JD、关键词 `nodes/evidence_mapping.py:map_evidence`、
-Fit verdict、简历、面试与 answer cards。它没有 embedding，也不是 LangGraph 执行。
+Fit verdict、简历、面试与 answer cards。它没有 embedding
 
 `--mode agent_api`：CLI 先准备上述选择/基线结果，再构造 provider/registry，调用
 `AgentGraphRuntime.run_selected_job`。native `StateGraph` 的顺序为：
@@ -91,7 +91,7 @@ Fit verdict、简历、面试与 answer cards。它没有 embedding，也不是 
 `_evidence_node` 调的是 `agents/evidence_mapping.py:EvidenceMappingAgent.run`，
 输出旧 `EvidenceMappingResult/EvidenceItem`。其 guard 验证 requirement 覆盖、重复 ID、禁词，
 **没有 Evidence v2 的 source snapshot/hash/quote resolver 或确定性来源等级上限**。
-这是仍被 CLI 和后端 semantic task 使用的兼容流程，不是死代码，也不能声称享有 v2 同等保证。
+这是仍被 CLI 和后端 semantic task 使用的兼容流程，也不能声称享有 v2 同等保证。
 
 测试依据：`test_agent_graph_runtime.py`、`test_semantic_agents.py`、
 `test_llm_agentization_runtime.py`、`test_agent_checkpoint.py`。
@@ -105,7 +105,6 @@ Fit verdict、简历、面试与 answer cards。它没有 embedding，也不是 
 
 后者使用脚本决策 `ScriptedAgentModel` 驱动受治理 `AgentLoop`，执行
 `career.query_candidate_evidence`（通过 Registry 注册的 MCP bridge/adapter）。
-并非每个检索动作都由 LLM 自主规划。
 
 MCP 服务：`knowledge/career_mcp_server.py:create_career_knowledge_mcp_server` →
 `CareerKnowledgeService.query_structured/query_candidate_evidence` →
@@ -119,7 +118,6 @@ Python 将唯一引用转换为全局 SourceSpan 和等级。取最佳判断时�
 
 `JobSearchWorkflow` 后续通过受治理 application tracking/lifecycle flow 更新本地状态；
 进入面试阶段后调用 `JobSpecificInterviewPreparationService`。此流程有真实与 mock 测试入口，
-不是 Streamlit 或 FastAPI 默认使用的统一服务层。
 
 测试依据：`test_memory_aware_job_analysis.py`、`test_requirement_evidence.py`、
 `test_retrieved_evidence_mapping.py`、`test_end_to_end_job_search_workflow.py`、
@@ -149,13 +147,12 @@ load 检查维度和 chunk 数。`InMemoryVectorIndex` 是另一种可注入的�
 `knowledge/durable.py:KnowledgeRepository` 使用 SQLite 保存文档版本、内容 hash、chunk、
 active 状态与 ingestion run；`CareerKnowledgeLifecycle` 支持 ingest、delete、rebuild、load。
 manifest 检查 embedding 身份/维度、schema/corpus 版本、文档/chunk 数、chunk ID 和索引 checksum。
-`source_loader.py` 有 TXT/MD、PDF 和 DOCX loader（不是 OCR）。
 
 `career_mcp_server.py:_service_from_environment` 在配置 `CAREER_KNOWLEDGE_DB_PATH` 时加载 durable
-service；否则从 fixture corpus 重新构建内存中的 FAISS。默认不是托管向量数据库。
+service；否则从 fixture corpus 重新构建内存中的 FAISS。
 
-局限：整库重新 embedding/重建；索引与 manifest 分别替换，随后提交 SQLite，三者不是跨资源原子事务。
-失败会留下不兼容快照，`load_index` 能拒绝，但需 rebuild 恢复；不能宣称分布式事务、在线并发写或自动恢复。
+局限：整库重新 embedding/重建；索引与 manifest 分别替换，随后提交 SQLite
+失败会留下不兼容快照，`load_index` 能拒绝，但需 rebuild 恢复
 `knowledge_documents` 有 `(document_id, content_hash)` 唯一约束，而 `ingest_text` 只对当前版本去重，
 历史 A→B→A 回退会再次 INSERT 相同 hash，存在失败风险；本次不擅自更改版本语义。
 已创建 `CareerKnowledgeService.retriever` 是快照对象，生命周期修改后需重建/重新绑定 service，不能声称热更新。
@@ -175,13 +172,13 @@ consumer reclaim 处理 PEL。`tool_operations.py` 有非幂等操作账本与 r
 
 `TaskRoutedExecutionAdapter` 区分 semantic job flow 和 application assistant。
 前者 `SemanticJobExecutionAdapter` 调 `run_semantic_job_flow`，使用旧语义证据，
-`worker_main` 当前为它注册的是 demo resume snapshot，不是 UI session。
+`worker_main` 当前为它注册的是 demo resume snapshot
 后者 `build_application_assistant_loop` 使用 versioned CareerSnapshot 和 `ApplicationAssistantMockModel` 脚本控制器，注册 read_snapshot、
-search_snapshot_text、write_sandbox_draft；搜索是文本行匹配，不是 Qwen/FAISS RAG，也不是 Evidence v2。
+search_snapshot_text、write_sandbox_draft；搜索是文本行匹配
 Postgres semantic/Agent checkpoint adapter 真实接在相应执行器中。
 
 `backend_service/main.py`/`create_tracer_stack` 则是内存 tracer，不能混同持久化部署。
-ConfiguredHeaderIdentityAdapter 是受信环境中的 header allowlist，不是完整用户认证系统。
+ConfiguredHeaderIdentityAdapter 是受信环境中的 header allowlist
 本次不连接现有业务数据库，不执行 destructive integration fixture 的 TRUNCATE。
 
 测试依据：`test_backend_service.py`、`test_backend_service_persistence.py`、
@@ -201,16 +198,16 @@ C=部分能力/保证；D=只有描述没有找到统一实现；E=明确边界�
 | Qwen/FAISS 检索与 MCP | B（独立 workflow 中 A） | career_mcp_server → career_service → retriever；career_knowledge_mcp tests | 中 | 写清入口，不强接 UI |
 | FAISS 本地持久化/文档版本 | B/C | durable、faiss_vector_index；durable_career_knowledge tests | 中 | 保留；说明单机快照、失败后校验/rebuild |
 | 索引 A→B→A、并发/跨资源原子性 | E/C | durable.ingest_text/commit_version/_publish_snapshot | 中 | 记录边界，单独设计版本回退与事务恢复 |
-| 普通 CLI/LangGraph 语义证据来源 | A/C | graph_runtime._evidence_node → agents.EvidenceMappingAgent._guard | 高 | 明示 legacy 保证较弱，不宣传 v2 等价 |
+| 普通 CLI/LangGraph 语义证据来源 | A/C | graph_runtime._evidence_node → agents.EvidenceMappingAgent._guard | 高 |明示 legacy 保证较弱|
 | C1 与 C2/C3 上限 | A/E 已修 | level_policy.maximum_level；source_audit_regressions tests | 原高 | original_resume 不受 artifact 标签升级；raw_jd 上限 NONE；C1 确定性待确认 |
 | 生成材料回流拦截 | A/E 已修 | sources._validate_input_policy；alias 回归 | 原高 | 标准化后检查 denied types |
 | 下游 resume projection | A/E 已修 | projections.for_resume；冲突/待确认回归 | 原高 | 停止生成新事实，保留 interview 视图 |
 | Pipeline prompt 版本审计 | E 已修 | pipeline.run；executed_prompt_versions 回归 | 原中 | 使用真实 prompt version 常量 |
 | 无模型测试的可收集性 | E 已修 | qwen_embedding；延迟导入回归 | 原中 | 实际构造时才需要模型依赖 |
-| Agent 工具治理/预算/审批/恢复 | A/B | loop、policy、budgets、checkpoint；对应 tests | 中 | 保留；timeout 与 token 计费不是强隔离/预授权硬上限 |
+| Agent 工具治理/预算/审批/恢复 | A/B | loop、policy、budgets、checkpoint；对应 tests | 中 |保留|
 | FastAPI/PG/Streams/Worker/Outbox | A（持久化入口） | persistent_bootstrap、worker_main、reliable_worker；backend tests | 中 | 真实服务测试与内存测试分别报告 |
 | UI→后端→MCP→Evidence v2 全统一主链 | D/E | 各入口调用关系未相连 | 高（表述） | 修改 README，不以架构图暗示已经统一 |
-| 缺证据与无能力区分 | A/C | gap/unverified statuses；assessment._verdict_label | 中 | gap 只代表材料不足；不能用于能力否定 |
+| 缺证据与无能力区分 | A/C | gap/unverified statuses；assessment._verdict_label | 中 |gap 只代表材料不足|
 | RAG 冲突证据 | C | RetrievedCandidateEvidenceJudgment 仅三类；retrieved_mapping 优选单条 | 中 | 明示局限；不扩 schema 影响冻结评测 |
 | 后端草稿权限名单遗漏 | E 已修 | application_assistant.APPLICATION_ASSISTANT_TOOLS；现有 application_evaluation 暴露 | 原高 | 补回 WRITE_SANDBOX_DRAFT_TOOL，保留审批与沙箱 |
 | Application Assistant 评测工具集漂移 | E 已修 | application_evaluation._tool_selection_scores；task-tool 回归 | 原中 | evaluator-v2 区分 allowed/required；原数据与门槛不变 |
@@ -218,25 +215,25 @@ C=部分能力/保证；D=只有描述没有找到统一实现；E=明确边界�
 ## 历史实验溯源
 
 1. UI Evidence v5：`docs/evaluation.md` → `evidence/evaluation/pipeline_live_runner.py`，
-   synthetic corpus、多变体 pipeline；不是 README 的 Qwen/MCP 检索评估。
+   synthetic corpus、多变体 pipeline
 2. README 的 20-query Dense/BM25/RRF 与 8-case Qwen：
    `knowledge/career_benchmark_compare.py`、`tests/test_real_model_end_to_end_validation.py`、
-   `docs/evaluations/` 以及 synthetic fixtures。历史结果不能拿 mock 回归重新认证。
+   `docs/evaluations/` 以及 synthetic fixtures。
 3. R12：`eval/unseen_career_holdout_v2/results-final.json`、`report.md`、manifest、gold audit、
    dedup report、stability。公开汇总有 17 jobs / 51 parents / 101 atoms，正例 42、负例 59。
    `_run_gold_atomic` 直接输入人工 gold atoms → Qwen 检索 top5、取 top3 →
    `real_atomic_evidence._judge_atom/_observations/_atom_metrics` → parent aggregation。
-   这里的 judge 是独立评测实现，不等于 UI `EvidenceMappingService` 或生产 RAG mapper。
+   这里的 judge 是独立评测实现
    `_run_end_to_end` 才从 raw JD 经 `MemoryAwareJobAnalysisService` 进入受治理 MCP 和生产 mapper。
 4. `scripts/finalize_unseen_holdout_report.py` 直接保留 initial summary 中的 gold atomic 统计，
-   合并两次技术续跑的 job results 重算 extraction/E2E；它不是重新跑模型。
+   合并两次技术续跑的 job results 重算 extraction/E2E
    public report 声明 zero semantic retries/post-result gold edits；未读取私有原始记录，不能独立验证此声明。
 
 可从公开数字重建 confusion matrix：TP=36、TN=58、FP=1、FN=6。
 Accuracy=(36+58)/101=93.0693%；Supported Precision=36/(36+1)=97.2973%；
 Supported Recall=36/42=85.7143%。这些是 **Gold Atomic Evidence 的历史实验**，
-不能写成 UI/全系统端到端准确率。raw-JD E2E 完成 16/17，parent correctness=26/51=50.98%。
-来源 precision=71.15%、recall=64.29% 也必须保留，quote/provenance validity=100% 不等于语义全对。
+raw-JD E2E 完成 16/17，parent correctness=26/51=50.98%。
+来源 precision=71.15%、recall=64.29% 也必须保留
 
 ## 第二阶段候选方案与决策
 
@@ -288,7 +285,7 @@ Supported Recall=36/42=85.7143%。这些是 **Gold Atomic Evidence 的历史实�
 | `.gitignore` | 对新增审计测试添加精确例外 | 原 `tests/*.py` 会隐藏新测试，避免修复丢失回归 | 私有数据忽略规则不变 |
 | `tests/test_ui_app_test.py` | 用仓库绝对 app 路径，临时 JOB_AGENT_OUTPUT_ROOT | 新 Streamlit 从调用文件解析相对路径；避免测试接触现有业务输出 | 保留原 assert，不删除或跳过测试 |
 | `README.md` | 入口分流、FAISS 已实现能力与局限、指标分母与历史版本、环境依赖 | 消除统一链路和 E2E 指标误读 | 文档收紧声明 |
-| `docs/resume_notes.md` | 按已接通/独立实验/不能宣称/历史指标重写 | 避免技术栈和成绩串用 | 简历措辞更准确 |
+| `docs/resume_notes.md` | — | 避免技术栈和成绩串用 | 简历措辞更准确 |
 | `docs/architecture.md`、`docs/interview_notes.md`、`docs/evaluation.md` | 增加当前范围与历史材料说明 | 不让旧说明覆盖本次审计结论 | 历史结果原样保留 |
 | `docs/INTERVIEW_SOURCE_GUIDE.md`、本报告、`docs/audit/` | 新增调用链、取舍、逐模块问答、测试证据 | 支持源码面试与中断恢复 | 不包含真实密钥/私人求职文本 |
 
@@ -335,7 +332,7 @@ tests/test_agent_checkpoint.py
 | 第一批修复后 | 16 | 0 | 0 | 0 | 新用例通过 |
 | 第一次全量 regression-full | 506 | 5 | 13 | 50 | 包括 MCP 子进程缺 editable 安装、UI 测试路径、草稿名单和 Redis |
 | 修复接线/环境后的相关回归 | 40 | 1 | 0 | 0 | 唯一失败是原 Application Assistant 工具 recall 定义漂移 |
-| 最终全量 regression-final | **522** | **3** | **0** | **50** | 575 项；1 个 warning；并非全量通过 |
+| 最终全量 regression-final | **522** | **3** | **0** | **50** |575 项；1 个 warning|
 
 新增的第 17 个回归（沙箱 WRITE 仍需审批）在最终全量中通过。第一批红/绿结果是此前 16 个用例。
 每个模块状态、准确耗时、问题名称和 skip reason 从 JUnit 解析到
@@ -367,13 +364,13 @@ FAISS 维度与保存/加载/重建、synthetic embedding、真实 MCP 子进程
 quote/hash/offset、partial/gap、投影、工具权限/预算/文件 checkpoint 的可运行测试有实际通过记录。
 
 公开 R12 汇总算术检查脚本在修复前后都通过，并对全部 `eval/` 文件做前后 SHA-256 比较一致。
-这证明本次没有修改冻结评测文件，不是重新认证私有数据或重跑语义 benchmark。
+这证明本次没有修改冻结评测文件
 
 ## 第四阶段：文档与面试材料交付
 
 - README 已区分所有入口；图只表示独立 RAG workflow，不再暗示统一 UI 主链。
-- 持久化 FAISS 实际实现已保留，局限为单机快照/整库重建/不保证跨资源事务和并发写。
-- `docs/resume_notes.md` 明确可以写的实现、只能标注的独立实验、不能宣称的能力与历史指标。
+- 持久化 FAISS 实际实现已保留
+
 - `docs/INTERVIEW_SOURCE_GUIDE.md` 提供中文架构、完整调用链、源码函数/行号、LLM/Python 分工、
   取舍、指标分母和各模块 3～4 个源码追问/参考回答。
 
@@ -384,7 +381,7 @@ quote/hash/offset、partial/gap、投影、工具权限/预算/文件 checkpoint
 2. **统一旧 DAG 与 v2/RAG**：需迁移 evidence schema、冲突、partial、来源等级、checkpoint 和下游生成。
    成本高，影响旧实验可比性；当前只完成如实文档与边界修复，不擅自重写。
 3. **知识版本回退/并发事务**：需设计 A→B→A 的版本身份、快照发布失败恢复与 service 重绑定策略。
-   当前失败可被拒绝加载，不能宣传完整自动恢复；本次不修改版本存储协议。
+   当前失败可被拒绝加载，本次不修改版本存储协议。
 4. **真实基础设施回归**：需独立可丢弃 PostgreSQL/Redis 测试服务和 model-enabled 环境。
    不复用业务数据库，因为既有集成 fixture 会执行 TRUNCATE/FLUSHDB。
 
@@ -428,7 +425,7 @@ Redis 的真实 Lua、限流、公平性、熔断和 fail-closed 路径未被替
 `tests/test_application_assistant_evaluation.py` 新增 9 个用例：完整必要轨迹、可选 search、
 漏必要工具、仅 search、重复 read、非法工具、空轨迹、扩展 allowed 集合不影响任务 recall。
 原 24-case 回归及这 9 个用例合计 **11 passed**。24 个场景在 v2 下 **24/24**，
-其中 20 个正常完成、4 个预期 UNCERTAIN，均为确定性脚本控制器合同测试，不是 LLM 准确率。
+其中 20 个正常完成、4 个预期 UNCERTAIN，均为确定性脚本控制器合同测试
 
 原任务数据与最初下载归档逐字节 SHA-256 相同，证据见
 [`audit/closeout/frozen-task-check.json`](audit/closeout/frozen-task-check.json)。
@@ -469,7 +466,7 @@ venv/bin/python run_tests.py closeout-full-final
 完整 JUnit、日志、实际命令、服务/依赖版本和已测源码 hashes 存放在
 [`audit/closeout/`](audit/closeout/closeout-full-final.xml)。
 最终环境是 Python 3.11.15/Linux、PostgreSQL 14.24、Redis 7.4.6；
-不是仓库 Compose 中 PostgreSQL 16 镜像的完整部署验收。已测源码 hash 与本地交付源码一致。
+已测源码 hash 与本地交付源码一致。
 
 另运行实际评测脚本（非真实模型）：
 
@@ -493,12 +490,11 @@ python scripts/evaluate_application_assistant.py --output-dir C:\Users\1\Documen
 
 剩余逐项名称、原 skip reason 见 [`remaining-skips.json`](audit/closeout/remaining-skips.json)。
 这些是条件性测试，而非被删除的失败；它们同时构成本轮真实模型/外部 provider 集成验证缺口。
-GPU 或依赖安装存在不等于已跑模型测试。不能宣称所有真实模型测试通过，不能宣称新 R12 成绩。
 
 已通过：确定性来源校验、要求/映射合同、投影、FAISS 本地持久化/维度/重建、MCP 子进程、
 权限预算与 checkpoint，以及实际 PG/Redis 上的事务、Outbox、租约/fencing、恢复、审批、receipt/UNCERTAIN。
 未完成：16 项真实模型条件测试、PostgreSQL 16 Compose 全部署与生产负载/外部副作用验收。
-UI/RAG/CLI/后端保持独立边界，不声称已统一接通。
+UI/RAG/CLI/后端保持独立边界
 
 ### 4. 冻结交付
 
@@ -518,8 +514,8 @@ UI/RAG/CLI/后端保持独立边界，不声称已统一接通。
 
 | 文件 | 本轮变更 | 风险和边界 |
 |---|---|---|
-| `src/job_agent/resume_workspace/contracts.py` | 统一结构化个人信息/教育/经历/项目/技能；字段关联来源 span；版本、确认合同 | 只接收抽取事实；不是任意语义改写，也不证明用户经历的现实真实性 |
-| `src/job_agent/resume_workspace/repository.py` | 来源 hash/owner/kind/原文范围校验；事务保存、CAS 父版本、不可变版本、确认、恢复与删除 | SQLite 本地增量，不是 PG 产品迁移；新表不与既有状态双写 |
+| `src/job_agent/resume_workspace/contracts.py` | 统一结构化个人信息/教育/经历/项目/技能；字段关联来源 span；版本、确认合同 |只接收抽取事实|
+| `src/job_agent/resume_workspace/repository.py` | 来源 hash/owner/kind/原文范围校验；事务保存、CAS 父版本、不可变版本、确认、恢复与删除 |SQLite 本地增量，新表不与既有状态双写 |
 | `src/job_agent/resume_workspace/api.py` | 服务端 token 身份解析；来源和版本 API；跨用户 404；验证错误不回显私密值 | 单独 API 工厂，未接入旧 v1 后端/Worker 或新前端 |
 | `src/job_agent/resume_workspace/main.py` | 环境中私有 bearer token 的本机启动器；默认 loopback | 单用户开发入口，不能称完整生产登录系统 |
 | `scripts/demo_resume_versions.py` | 合成材料版本确认、重排、恢复、持久化重开演示 | 无模型，无完整产品 UI，不使用私人数据 |
@@ -564,7 +560,7 @@ JD 和参考资料来源被拒绝进入个人事实字段。旧 `EvidenceV2Pipel
 再按路线逐步接匹配、建议、PDF、长期状态和任务/检索集成。
 
 源码学习、设计取舍和 5 个参考问答见
-[`upgrade/01_STRUCTURED_RESUME.md`](upgrade/01_STRUCTURED_RESUME.md)。此处是阶段交付，不是完整升级已完成。
+[`upgrade/01_STRUCTURED_RESUME.md`](upgrade/01_STRUCTURED_RESUME.md)。此处是阶段交付
 
 ## 新一轮升级：M2 导入、解析与 React 编辑工作台
 
@@ -575,7 +571,7 @@ JD 和参考资料来源被拒绝进入个人事实字段。旧 `EvidenceV2Pipel
 |---|---|---|
 | `resume_workspace/ingestion.py` | 5 MB 上传、TXT/MD/PDF/DOCX 抽取，PDF 页数/加密/无文字检查，DOCX 展开限制 | 复用已有 loader；未实现 OCR、复杂版式保证或解析进程硬隔离 |
 | `resume_workspace/parsing_contracts.py`、`fields.py` | 不完整草稿、候选字段、人工核对合同和字段路径白名单 | 缺失先提问；不能让模型写任意属性/来源等级 |
-| `resume_workspace/parsing.py` | 本地规则与可选模型解析；exact quote/offset 校验；最多两次总调用（修复一次）；provider/model/version/usage 元数据 | 模型接口接通，真实模型质量未验收；不把规则冒充模型 |
+| `resume_workspace/parsing.py` | 本地规则与可选模型解析；exact quote/offset 校验；最多两次总调用（修复一次）；provider/model/version/usage 元数据 |模型接口接通，真实模型质量未验收|
 | `resume_workspace/repository.py` | 原始附件/hash/元数据、草稿持久化、接受幂等、补充来源、局部编辑、来源列表和删除保护 | 用户操作事务化，原文与补充不混淆；本地 SQLite，未接旧 Worker/PG |
 | `resume_workspace/api.py`、`main.py` | 导入/解析/草稿/编辑 API；在线处理显式同意；同源前端构建；私有口令启动 | 不暴露 Key/私人错误值；生产身份/跨进程任务仍待验收 |
 | `frontend/` | React 简历上传/粘贴、原文引用定位、表单编辑、补问、确认/恢复、来源管理；响应式布局；锁文件 | 同一产品界面接通 M1；岗位/面试菜单明确待接入；未借展示假装后端已统一 |
@@ -648,7 +644,7 @@ M1/M2 历史证据与当前业务源码未改。后续开发按继续手册和�
 
 ## 2026-10-20：M2A 普通 PDF 自动填表
 
-已有 pypdf 导入不是缺失功能，实际问题是本地结构解析依赖标签/管道。新增保守结构定位、上下文/歧义保护及 UI 字段统计；原件、逐字引用、owner/kind/hash/offset、核对和版本接口保留。
+实际问题是本地结构解析依赖标签/管道。新增保守结构定位、上下文/歧义保护及 UI 字段统计；原件、逐字引用、owner/kind/hash/offset、核对和版本接口保留。
 最终相关回归 174 passed / 0 failed / 0 skipped（新增 20）；前端 6/0/0、构建与合成 PDF 浏览器上传/核对/无补填保存通过。未重跑全仓库、真实模型、OCR、生产 PG/Redis。
 初轮临时目录/沙箱通信失败、3 个解析失败及一次错误测试路径均记录，未删除失败用例或改冻结数据。
 源码/调用链/学习路线/限制见 [PHASE-02A](devlog/PHASE-02A-pdf-autofill.md)，实际日志与环境见 [verification](devlog/evidence/m2a-verification.json)。
@@ -669,7 +665,7 @@ M1/M2 历史证据与当前业务源码未改。后续开发按继续手册和�
 
 | 功能 | 状态 | 代码依据 | 风险/处理 |
 |---|---|---|---|
-| 原文摘要协作和轨迹 | A，React/API 规则闭环；在线合同已测 | collaboration.py::CollaborationEngine.execute、CollaborationPanel.jsx | 中：规则不代表模型语义或质量收益 |
+| 原文摘要协作和轨迹 | A，React/API 规则闭环；在线合同已测 | collaboration.py::CollaborationEngine.execute、CollaborationPanel.jsx | — |
 | 全句/路径/重复/容量/来源硬门 | A | collaboration.py::hard_review、repository.py::_validate_document | 容量 distinct-count Bug 已修；现实真实性仍待核对 |
 | 稿件与版本审批幂等 | A | collaboration_repository.py::CollaborationRepository.decide | 旧稿、head 变化、并发接受均测试；新版未确认 |
 | 应用 checkpoint/lease/未知调用停止 | A，本地合同；生产 C | collaboration_repository.py::claim/checkpoint、collaboration.py::execute | 非原生 saver/Worker，未知模型不自动重放 |

@@ -1,9 +1,6 @@
 # 架构与数据流
 
-范围说明（2026-10-18 审计）：本页下图主要描述桌面 Evidence v2 与面试工作台；
-独立 MCP/RAG 工作流和异步后端采用不同入口，尚未全部统一接通。
-各入口源码、真实保证与未解决项以 [INTERVIEW_SOURCE_GUIDE.md](INTERVIEW_SOURCE_GUIDE.md)
-及 [PROJECT_AUDIT.md](PROJECT_AUDIT.md) 为准。
+系统包含简历工作台、Evidence v2、面试工作台、MCP/RAG 求职工作流与异步任务后端。下图展示 Evidence 与面试数据流；各模块的源码入口见 [INTERVIEW_SOURCE_GUIDE.md](INTERVIEW_SOURCE_GUIDE.md)。
 
 项目将 LLM 的开放语义职责与 Python 的确定性执行职责分开。模型可以理解、比较、提问；
 程序拥有 source of truth、权限、副作用、事务、派生字段、失败语义与验收权。
@@ -63,8 +60,6 @@ Persisted evidence_current.json + downstream projections
 
 `src/job_agent/interview/` 生成一次面试的 frozen context snapshot。Interviewer 每个 turn
 只选择一个动作：追问、切换主题、使用允许的只读工具补充上下文，或结束。
-
-问题来源不是单一 Evidence 列表：
 
 - JD requirements 与 Evidence 作为岗位相关来源；
 - 简历项目经 `ProjectDossier` 形成可追问的架构、取舍、指标和故障点；

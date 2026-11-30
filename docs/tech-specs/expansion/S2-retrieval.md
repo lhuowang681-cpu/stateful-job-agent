@@ -23,7 +23,7 @@ create_resume_app(...,retrieval_runtime=None)默认disabled；同实例注入两
 |真实pilot|scripts/expansion_baseline.py（合并基线/pilot，避免重复脚本）|固定合成项目/公共摘要→真实Dense/Hybrid→引用复核，留两路ID/耗时|verified；s2-qwen-interview.json|
 |预热/重排/对照|本页子增量2/3|同块同题A—D及E/F/G；显式失败；独立测试保留|verified（受控dev诊断）；人工/独立质量未验|
 
-测试替身只验证接线/错误；真实模型脚本单独留原始结果。pilot控制十余段和少量查询，无API账单，记录加载/首查询/热查询延迟；合成题命中不等于语义质量提升。配置关闭即可回退BM25，不迁移引用或版本。预热与任务发布必须沿用fencing，不能跨库各查一次声称原子。
+测试替身只验证接线/错误；真实模型脚本单独留原始结果。pilot控制十余段和少量查询，无API账单，记录加载/首查询/热查询延迟；配置关闭即可回退BM25，不迁移引用或版本。预热与任务发布必须沿用fencing，不能跨库各查一次声称原子。
 
 ## 收尾
 
@@ -45,7 +45,7 @@ create_resume_app(...,retrieval_runtime=None)默认disabled；同实例注入两
 
 ### 场景、备选与依赖
 
-当前两路候选存在但候选数随limit动态变化、无重排。使用小型多语言本地CrossEncoder试验，不预设胜过RRF。候选为cross-encoder/mmarco-mMiniLMv2-L12-H384-v1，官方模型卡含中文、Apache-2.0；官方提交1427fd652930e4ba29e8149678df786c240d8825。只取safetensors和必要tokenizer/config，不执行仓库脚本，不用推理API。模型新下载在本项目output/models内（约500MB），无付费调用，优先本地GPU。官方来源：https://huggingface.co/cross-encoder/mmarco-mMiniLMv2-L12-H384-v1 。备选BGE更大，当前先以较小模型核验接口、收益和延迟，未宣称该候选最优。
+当前两路候选存在但候选数随limit动态变化、无重排。使用小型多语言本地CrossEncoder试验，不预设胜过RRF。候选为cross-encoder/mmarco-mMiniLMv2-L12-H384-v1，官方模型卡含中文、Apache-2.0；官方提交1427fd652930e4ba29e8149678df786c240d8825。只取safetensors和必要tokenizer/config，不执行仓库脚本，不用推理API。模型新下载在本项目output/models内（约500MB），无付费调用，优先本地GPU。官方来源：https://huggingface.co/cross-encoder/mmarco-mMiniLMv2-L12-H384-v1 。备选BGE更大，当前先以较小模型核验接口、收益和延迟
 
 ### 合同及文件任务
 

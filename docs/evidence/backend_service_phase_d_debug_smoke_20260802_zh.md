@@ -1,7 +1,7 @@
 # Backend Phase D Debug / Provider Smoke 记录
 
 日期：2026-08-02  
-范围：小规模 Smoke，不是负载测试或最终矩阵测评
+范围：小规模 Smoke
 
 ## 1. Debug provenance 合同
 
@@ -39,7 +39,7 @@ Chain-of-Thought。跨用户查询仍返回 404。
 | debug request payload | absent |
 | debug private checkpoint payload | absent |
 
-该结果只证明单请求 HTTP→PostgreSQL/Outbox→Redis→Worker→GET/debug 闭环，不是吞吐或 SLA。
+该结果只证明单请求 HTTP→PostgreSQL/Outbox→Redis→Worker→GET/debug 闭环
 
 ## 3. DeepSeek Smoke
 

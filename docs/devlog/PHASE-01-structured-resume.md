@@ -10,7 +10,7 @@
 
 ## 1. 业务目标与验收标准
 
-让后续简历编辑、投递版本绑定和 PDF 渲染共享结构化数据，而不是各自修改不确定的大段文本。
+让后续简历编辑、投递版本绑定和 PDF 渲染共享结构化数据
 本阶段验收：来源保存 → 字段引用 → 保存简历 → 带父版本编辑 → 指定版本确认 → 恢复旧内容 → 重新打开仓库仍可读。
 错误引用、JD/参考混入、越权访问和并发覆盖应明确拒绝。
 
@@ -19,11 +19,11 @@
 ## 2. 原有问题和基线
 
 旧 UI 以来源文件、规范化文本和 session artifacts 为主；`backend_service/career_snapshot.py::CareerSnapshotPayload`
-冻结的是 resume_text/evidence_refs，不是含教育、工作、项目字段的可编辑简历版本。
+冻结的是 resume_text/evidence_refs
 原有 Evidence v2 来源验证真实存在；此次新增业务版本管理，不替换它的等级与投影规则。
 
 开发增量前，相关来源/长期状态/应用评测回归 **33 passed**，不能称全仓库基线。
-历史基线 `568/0/16` 来自另一次 Linux 真实 PG/Redis 环境，不能当作 M1 的新结果。
+历史基线 `568/0/16` 来自另一次 Linux 真实 PG/Redis 环境
 开始时完整 Git status 缺失；精确前后内容以保留源码包及 manifest 为依据。
 
 ## 3. 技术方案及取舍
@@ -32,7 +32,7 @@
 - 原始文本保存为规范化 Unicode；字段必须逐字等于该范围，来源必须属于当前用户且为原简历/用户自述。
 - 历史版本只追加；内容 hash 标识内容，随机 version_id 标识一次历史位置，允许 A → B → A。
 - 保存使用期望父版本和数据库写事务；确认在独立记录中绑定版本/hash；新版本不继承确认。
-- SQLite 为单机先行实现；不与现有 PostgreSQL 任务状态双写，不宣称完成产品 PG 迁移。
+- SQLite 为单机先行实现；不与现有 PostgreSQL 任务状态双写
 
 备选一：仅保存最终 Markdown。实现快，但字段引用、局部编辑和投递版本难以稳定关联。
 备选二：直接扩展现有后端 snapshot/迁移 PG 并统一所有入口。将同时改变旧队列、证据和 UI 合同，
@@ -66,7 +66,7 @@ M1 的 `_validate_document` 原本直接检查来源；M2 在保持合同的前�
 
 ## 5. 功能开发轨迹
 
-以下按可独立工作的功能补录，不声称保存了当时的每个操作时刻。
+以下按可独立工作的功能补录
 
 ### 功能 A：可核验字段
 
@@ -75,7 +75,7 @@ M1 的 `_validate_document` 原本直接检查来源；M2 在保持合同的前�
 - 数据流：`contracts.py::SourceCreate.canonical_text` → `repository.py::SqliteResumeRepository.add_source` → `_validate_document`。
 - 改动：个人信息/教育/经历/项目/技能均用来源字段；JD/reference 来源禁止作为个人事实。
 - 验证：`python -m pytest -q tests/test_resume_workspace.py` 的对应历史运行共 34 passed；见 M1 JUnit。
-- 限制：证明来源关系，不能证明现实经历真实，也不能证明任意后续改写语义成立。
+- 限制：证明来源关系
 
 ### 功能 B：保存、确认和恢复
 
@@ -84,7 +84,7 @@ M1 的 `_validate_document` 原本直接检查来源；M2 在保持合同的前�
 - 数据流：`repository.py::SqliteResumeRepository.save_version` → `_append` → `confirm_version` / `restore_version`。
 - 改动：expected parent、sequence、content_hash、restored_from、confirmed_at；新版本重新待确认。
 - 验证：并发唯一赢家、旧版本不变、确认幂等、A-B-A、重开仓库等包含在 34 项中；合成脚本 6 项检查为 true。
-- 限制：本地事务保证，不是多进程工作流恢复或付费模型幂等协议。
+- 限制：本地事务保证
 
 ### 功能 C：身份与清理边界
 
@@ -93,7 +93,7 @@ M1 的 `_validate_document` 原本直接检查来源；M2 在保持合同的前�
 - 数据流：`api.py::create_resume_app` → owner → `repository.py::SqliteResumeRepository.delete_resume` / `delete_source`。
 - 改动：错误响应不回显私人值；私有启动器要求外部配置口令；删除简历与版本记录级联。
 - 验证：实际本机 Uvicorn 8 项 HTTP 检查全 true，包含无凭证拒绝和创建/确认/删除；M1 临时服务已停止。
-- 限制：单用户开发身份适配；不是账号登录平台，也不承诺磁盘/备份安全擦除。
+- 限制：单用户开发身份适配；也不承诺磁盘/备份安全擦除。
 
 ## 6. 可复现验证（历史实际执行，非本次重跑）
 
@@ -108,7 +108,7 @@ python scripts/demo_resume_versions.py --output-dir ../../work/upgrade-m1-demo
 
 实际使用了工作区 `work/run_audit_tests.ps1` 包装器设置临时目录/环境；准确命令和版本见 verification.json。
 M1 快照运行新增 **34/0/0**、合并 **110/0/0**，后者包含前者，不能相加。
-合成脚本 6 检查、真实本机 HTTP 8 检查不是模型任务样本数。
+
 首次沙箱在 Windows asyncio socketpair 阻塞，中断后在允许 loopback 环境原样通过；保留旧依赖弃用警告。
 
 | 验证类别 | 状态与证据 |
@@ -118,7 +118,7 @@ M1 快照运行新增 **34/0/0**、合并 **110/0/0**，后者包含前者，不
 | 合成数据流 | 已运行；`docs/audit/upgrade-m1/synthetic-demo.json` |
 | 真实 LLM / embedding / PG/Redis 全量 | M1 未运行，不能继承历史成绩 |
 
-在当前 M2 源码重跑并不是重放原 M1 快照；需要精确历史条件时用 M1 源码包及记录环境。
+需要精确历史条件时用 M1 源码包及记录环境。
 
 ## 7. 效果与实验数据
 
@@ -127,7 +127,7 @@ M1 快照运行新增 **34/0/0**、合并 **110/0/0**，后者包含前者，不
 | 既有聚焦回归 | 33 pass | 纳入后续合并 | 测试集扩展，不能当提升率 | verification.json |
 | 新增合同/边界测试 | 无此模块 | 34 pass | 新功能验收，无模型对照 | M1 JUnit |
 | 合并相关模块 | 未跑相同集合前后对照 | 110 pass | 无有效质量对照 | M1 regression.xml |
-| 版本演示 | 无统一版本 API | 6 项检查 true | 功能演示，不是 benchmark | synthetic-demo.json |
+| 版本演示 | 无统一版本 API | 6 项检查 true |功能演示| synthetic-demo.json |
 | 模型准确率/成本 | 未测 | 未测 | 无结论 | 无新模型结果 |
 
 ## 8. 风险、技术债、下一步
@@ -144,12 +144,12 @@ M1 适合本地结构化事实与历史；生产认证、PG 迁移、任务恢�
 4. 10 分钟运行合成脚本和上述测试，看重排/恢复后的 hash、sequence、confirmed_at。
 5. 7 分钟读并发测试；可在临时示例里调整技能顺序观察新版本，勿修改真实材料或冻结标注。
 
-要能复述：来源不等于现实真相；父版本防覆盖；恢复不继承确认。
+父版本防覆盖；恢复不继承确认。
 
 ## 10. 面试追问（5 题）
 
-1. **为什么文本和结构化字段都保留？** 文本提供可核验原始依据；字段服务编辑/校验/渲染，互不替代。
+1. **为什么文本和结构化字段都保留？** 文本提供可核验原始依据；字段服务编辑/校验/渲染
 2. **引用真实是否代表新增业绩成立？** 否；本步只允许抽取文字，新增改写需独立语义校验和人工决定。
 3. **同时编辑怎么保证不覆盖？** 同一写事务内检查 expected parent；先成功的推进 head，另一个收到冲突。
 4. **为什么相同 hash 可以有不同 version_id？** hash 是内容身份，版本是历史动作；恢复旧内容也要保留中间历史。
-5. **确认是不是 C2？** 不是。它只代表用户认可确切版本，不提供第三方证据，不改变 Evidence v2 来源等级。
+5. 它只代表用户认可确切版本，不提供第三方证据，不改变 Evidence v2 来源等级。

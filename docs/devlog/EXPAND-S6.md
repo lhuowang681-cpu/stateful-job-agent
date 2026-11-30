@@ -27,11 +27,11 @@
 
 按Spec扩同PG任务+Outbox事务、持久单调度模式、Publisher与当前索引consumer；复用旧redis_streams.py原语/原IndexTaskWorker构建与心跳路径，不以旧Run模型代替当前task。PG仍本轮私有socket实例14.24。先合同后真实独立进程故障矩阵，保持S5原发布fencing和模型未知结果策略。
 
-阶段结束再按实际补ER/数据字典、发送/领取/lease/提交/ACK时序、完整故障矩阵、20—40分钟导读/3—5代码锚点/5问参考答案，并更新CurrentSpec/矩阵/架构。当前这份资源记录不替代完整复盘或产品验收。
+阶段结束再按实际补ER/数据字典、发送/领取/lease/提交/ACK时序、完整故障矩阵、20—40分钟导读/3—5代码锚点/5问参考答案，并更新CurrentSpec/矩阵/架构。
 
 ## 业务问题与实际变化
 
-原S5的PG轮询已持久化索引任务，但没有事务后可靠发送，也没有Streams交付/确认/对账。现在原HTTP仍提交固定owner/project/snapshot；Redis模式只写PG task+Outbox，独立Publisher发定位消息，独立Worker查PG领取并调用原CodeRAG。不是另写一个只用于demo的索引器。
+原S5的PG轮询已持久化索引任务，但没有事务后可靠发送，也没有Streams交付/确认/对账。现在原HTTP仍提交固定owner/project/snapshot；Redis模式只写PG task+Outbox，独立Publisher发定位消息，独立Worker查PG领取并调用原CodeRAG。
 
 默认SQLite/PG polling仍可用；Redis模式必须PG，API内嵌轮询关闭，同一schema持久固定一种调度模式。调用`IndexTaskWorker`或默认开启内嵌worker时若是Redis域会拒绝。维护切换要求无QUEUED/RUNNING，并让旧进程重开；每个执行/发布事务共享模式锁，维护取排他锁，旧进程后续操作不能继续写入。
 
@@ -56,7 +56,7 @@ flowchart LR
 
 保留旧RedisStreamDispatchQueue的连接/group/ACK/lag/pending/retained原语，只增加可选有界连接参数；当前IndexStreamQueue适配四字段消息、重领游标及近似保留。旧Run数据模型不兼容项目/快照任务，故适配Outbox模式和原生PG仓储，不继承旧Run或做SQL翻译层。Publisher有自己的10秒DB租约，逐条领取待发送，避免先锁整批后慢发送耗尽后续记录租约。
 
-不选DB提交前XADD：两资源无分布式提交；PG事务内创建Outbox，Redis发送在事务外，发送后条件记账。XADD后崩溃可以再次发送同一event_id；PG防重复有效发布。ACK只表示该唤醒已处理，不等于任务成功、不删除Stream记录。队列丢失不能宣称零丢失，按PG权威任务对账，超限进入可见终态。
+不选DB提交前XADD：两资源无分布式提交；PG事务内创建Outbox，Redis发送在事务外，发送后条件记账。XADD后崩溃可以再次发送同一event_id；PG防重复有效发布。ACK只表示该唤醒已处理，按PG权威任务对账，超限进入可见终态。
 
 ## 新增schema数据字典与生命周期
 
@@ -81,7 +81,7 @@ erDiagram
 
 任务/事件仍S5原表。task三次执行/恢复，Publisher十二次发送是不同预算。available_at指数退避上限60秒；Redis连接/读取超时2秒，worker读取block200ms。程序错误的重试只适用于重建索引，来源/完整性/版本错误为终态；未知DB/网络结果不ACK。模式冲突/配置不符不能抢写。任务失败可由原HTTP历史或CLI inspect定位，检查后用新请求键重建，不篡改旧终态。
 
-旧已发布/取消Outbox行按任务生命周期保存，Outbox未发布行数不直接等于可执行任务数；CLI同时提供权威任务状态。Stream的lag/pending/物理保留、Outbox的发送/耗尽、任务失败与归档分别报告，不把任一项冒充另一项。备份克隆到新DB重放时须隔离Redis域，不能把两个数据库克隆的同authority同时指向同一生产队列。
+旧已发布/取消Outbox行按任务生命周期保存，Outbox未发布行数不直接等于可执行任务数；CLI同时提供权威任务状态。Stream的lag/pending/物理保留、Outbox的发送/耗尽、任务失败与归档分别报告，备份克隆到新DB重放时须隔离Redis域，不能把两个数据库克隆的同authority同时指向同一生产队列。
 
 ## 关键提交时序
 
@@ -108,7 +108,7 @@ sequenceDiagram
 
 ## 真实故障矩阵
 
-最后权威证据s6-process-fault-matrix-v3.json（v2同样通过，保留），每行保留schema、项目/快照/任务/authority、子PID/参数/退出码/日志、PG任务/事件和Stream计数。13场景42个真实子进程，退出注入为os._exit(71)，不是仅抛异常的替身。所有源码为合成CC0且不执行。
+最后权威证据s6-process-fault-matrix-v3.json（v2同样通过，保留），每行保留schema、项目/快照/任务/authority、子PID/参数/退出码/日志、PG任务/事件和Stream计数。13场景42个真实子进程，退出注入为os._exit(71)，所有源码为合成CC0且不执行。
 
 |场景|实际观测/不变量|结果|
 |---|---|---|
@@ -130,14 +130,13 @@ sequenceDiagram
 
 ## 回归、真实模型与前端
 
-- 首轮真实PG/Redis合同45通过/4既有限定跳过7.73秒；后加最后发送租约耗尽对账、活consumer重建group合同。最后扩大原S5全部模块并加新合同和原backend_service模块：487通过/4限定跳过37.46秒，s6-related-v2.xml；4项是PG专属用例在SQLite参数分支，真正PG分支运行，不是缺PG服务。
+- 首轮真实PG/Redis合同45通过/4既有限定跳过7.73秒；后加最后发送租约耗尽对账、活consumer重建group合同。最后扩大原S5全部模块并加新合同和原backend_service模块：487通过/4限定跳过37.46秒，s6-related-v2.xml；4项是PG专属用例在SQLite参数分支，真正PG分支运行
 - 默认12次发送耗尽另用真实PG/不可用Redis连接逐次核对（退避到期由测试显式提前，**不当成生产耗时实验**）；s6-default-cap-v3.xml为17通过/0跳过4.53秒，后又包含在487全相关中。没有为凑通过提高任务3次执行或清空unknown保护。
 - 真实Qwen3-Embedding-0.6B cuda:0/1024维：原HTTP ZIP→PG task+Outbox→独立Publisher PID103996→独立模型Worker PID104013→PG成功→原HTTP keyword/dense/hybrid与项目面试，各5流程检查/3查询；另一新进程PID104944读取同引用/向量/任务，再5检查/3查询，四张SQLite影子计数均0。证据s6-http-qwen-{build,reload}-v1.json。模型身份revision47191d5687dbf14319ccb312680caa31a179ed5e16539b8c06aeddc53b63ef6c，配置与S2一致。
 - HTTP父进程的编码计数不含独立Worker，不能把父进程documents=2误读为索引没有编码；子任务report/vector模型身份与原构建代码路径证明Worker本地编码。新进程查询没有重新编码项目文档；公共启动仍有两次预热，不称零启动成本或准确率收益。
 - 前端既有13项状态模型测试、Vite8.3.4生产构建通过；只修任务提示/失败原因和重试等候，不新增布局。首次依赖下载因沙箱DNS失败保留，随后授权网络范围下同锁定依赖/ignore-scripts安装成功，未改锁文件。JSX编译已验，未新增浏览器视觉验收，留S8统一demo。
 
 全部HTTP/模型/故障脚本子进程已观察终止，只有本轮PG及Redis守护实例保留，当前服务PID另见s6-current-services-v2.json，不用历史初始PID盲重启。
-
 
 最终同源码模型补充：build父PID105532，独立Publisher/Worker为106003,106016；reload父PID107390。两次均source_identity=1be116ab…，无影子写、排名/原文引用相同，实际CLI inspect安全归档与pending0另已运行。子日志在output/expansion/s6-final-runtime-evidence-v1.tar.gz，82条较早子日志也保留。
 
@@ -153,7 +152,7 @@ export JOB_AGENT_TEST_INDEX_REDIS_URL='unix:///tmp/job-agent-v3-redis-s6-2026102
 .venv/bin/python scripts/expansion_stream_faults.py --restart-owned-redis --output output/expansion/new-fault-matrix.json
 ```
 
-部署配置见workbench.env.example：同PROJECT_DSN/SCHEMA、INDEX_DISPATCH=redis及本地Embedding配置；私有main会关闭内嵌轮询。独立命令v3_index_dispatch.py publish/work；inspect读PG发送/任务/归档与Stream指标，reconcile对账未完成任务；switch-mode仅在无活动任务下维护。普通demo仍默认SQLite，不自动读取私有配置。当前实现不是零停机生产迁移/跨库事务/高可用Redis/付费模型压测；12次上限不是无限重发承诺。
+部署配置见workbench.env.example：同PROJECT_DSN/SCHEMA、INDEX_DISPATCH=redis及本地Embedding配置；私有main会关闭内嵌轮询。独立命令v3_index_dispatch.py publish/work；inspect读PG发送/任务/归档与Stream指标，reconcile对账未完成任务；switch-mode仅在无活动任务下维护。普通demo仍默认SQLite，不自动读取私有配置。
 
 ## 30分钟学习单元
 
@@ -167,10 +166,10 @@ export JOB_AGENT_TEST_INDEX_REDIS_URL='unix:///tmp/job-agent-v3-redis-s6-2026102
 
 5分钟读矩阵v1最后失败/同PID就绪和v2的A迟到案例，最后5分钟回答：
 
-- **Outbox为什么仍可能重复？** PG与Redis不做分布式提交，XADD后记账前退出会重发；稳定event与PG条件领取/不可变发布防重复有效执行，不宣称传输exactly-once。
-- **XAUTOCLAIM为什么不是业务接管？** 它只转pending消息消费所有权；DB中仍要检查活租约/token、来源/代次和配置，活worker不能被重复消息夺权。
+- **Outbox为什么仍可能重复？** PG与Redis不做分布式提交，XADD后记账前退出会重发；稳定event与PG条件领取/不可变发布防重复有效执行
+- DB中仍要检查活租约/token、来源/代次和配置，活worker不能被重复消息夺权。
 - **完成后ACK前退出是否要再构建？** 查权威任务已SUCCEEDED，仅ACK；原publication/结果不重复。DB未知时不ACK，不能把连接失败当完成。
-- **队列被裁掉如何恢复？** Stream有限保留且ACK不删除；PG未完成任务/Outbox按显式对账重投，发送/执行上限和归档可见；AOF每秒策略不等于零丢失。
+- **队列被裁掉如何恢复？** Stream有限保留且ACK不删除；PG未完成任务/Outbox按显式对账重投，发送/执行上限和归档可见
 - **为什么生成模型任务不能照搬？** 索引有不可变源可重建，模型可能已花费/产生未知副作用；S4保留inflight/unknown、明确人工决策，不能默认重放或把共享State当跨进程共享内存。
 
 用户学习不代标掌握。下一步S7有来源的学习记忆，再S8统一验收；S1最终60—80候选/人工与完整研究索引重放仍待做，不以本阶段故障恢复成功替代语义质量。

@@ -13,7 +13,7 @@
 
 ## 首个已冻结集合
 
-`tests/fixtures/v3_frozen/code_queries.json`：40题（20 exact、20 cross-file），40个合成Python文件，CC0-1.0，程序构造直接import调用gold；不代表语义改写或真实面试效果。SHA256 `b1e59321b5d6631f3860e3a6fc461b70eed363d0ecf0ef493292ab0f6686edec`。未接触模型提示词前冻结。禁止修改此版标签；新增资料单独版本。
+`tests/fixtures/v3_frozen/code_queries.json`：40题（20 exact、20 cross-file），40个合成Python文件，CC0-1.0，程序构造直接import调用gold；SHA256 `b1e59321b5d6631f3860e3a6fc461b70eed363d0ecf0ef493292ab0f6686edec`。未接触模型提示词前冻结。禁止修改此版标签；新增资料单独版本。
 
 公开Starlette归档SHA256 `792a950c58e4727b8e7afe728a4b68b4ddc24d91ac28441bac3c37b59caea881`，commit `4a811767bcba6e933bf7a8b48edef5993ce8948e`；release URL/许可/安全扫描统计见docs/demo/assets/starlette-public-manifest.json。模型不接收任何私人源码；导入不推断用户贡献。
-公共诊断`tests/fixtures/v3_diagnostic/public_tag_queries.json` SHA256 `255bf47b9ca165efb96eb97fdab551059f2e9591ede6f734b849a974543d9486`，gold是精确tag membership，同标签可能对应多题；不用于宣传语义相关性。建议的30组真实JD/25改写/20轮人工盲评尚不足，明确LIVE_PENDING，不虚构金标补数。
+公共诊断`tests/fixtures/v3_diagnostic/public_tag_queries.json` SHA256 `255bf47b9ca165efb96eb97fdab551059f2e9591ede6f734b849a974543d9486`，gold是精确tag membership，同标签可能对应多题；不用于宣传语义相关性。建议的30组真实JD/25改写/20轮人工盲评尚不足，明确LIVE_PENDING

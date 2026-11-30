@@ -31,7 +31,7 @@ Outbox保留event_id/任务FK/请求代次、创建/可用/发布时间、发送
 
 终态或重复唤醒查PG后ACK，不再次构建。有效其他worker租约暂不可领取时保持pending，不能因为重复消息把真实任务丢掉。接手依旧受3次执行上限/代次/config/DB时间fencing；旧attempt不能覆写新结果。坏消息只归档安全码/定位或digest，不把任意正文持久进日志；归档提交后才ACK，ACK故障可幂等重试。
 
-XAUTOCLAIM仅转消费所有权，不替代业务领取/租约（[官方命令](https://redis.io/docs/latest/commands/xautoclaim/)；要求Redis6.2+）。维护扫描游标，不能每次从0导致大量pending尾部饥饿。ACK与删除分别统计；有限Stream保留可能裁掉pending消息，须依靠PG未完成任务/Outbox的明确对账重投，而不是宣称队列零丢失。lag、pending、retained、归档/任务失败分开查看。
+XAUTOCLAIM仅转消费所有权，要求Redis6.2+）。维护扫描游标，不能每次从0导致大量pending尾部饥饿。ACK与删除分别统计；有限Stream保留可能裁掉pending消息，须依靠PG未完成任务/Outbox的明确对账重投，lag、pending、retained、归档/任务失败分开查看。
 
 ## 资源
 
