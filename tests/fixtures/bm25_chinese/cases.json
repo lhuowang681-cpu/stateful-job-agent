@@ -1,0 +1,21 @@
+{
+  "description": "Authored diagnostic examples, not an independent frozen quality benchmark. Gold is the source path implementing each stated behavior.",
+  "files": {
+    "interview/evaluation.py": "def has_complete_assessments(points, rubric):\n    \"\"\"面试评分不完整时停止执行。Evaluator 评分遗漏 Rubric 时，拒绝提交正式结果。\"\"\"\n    return set(points) == set(rubric)\n",
+    "interview/errors.py": "def reject_incomplete():\n    \"\"\"不完整的语义评价属于评分合同错误。\"\"\"\n    raise ValueError('interview_incomplete_semantic_review')\n",
+    "users/profile.py": "def getUserProfile(user_id):\n    \"\"\"获取用户资料，用户提交回答后进行权限校验。\"\"\"\n    return {'id': user_id}\n",
+    "transport/http.py": "def HTTPResponseCode(response):\n    \"\"\"读取网络响应状态码。\"\"\"\n    return response.status_code\n",
+    "tools/runner.py": "def run_tool(command):\n    \"\"\"工具调用需要权限校验，失败后停止执行。\"\"\"\n    return command\n",
+    "learning/plan.py": "def build_plan(days=7):\n    \"\"\"学习计划安排每日复习和课程进度。\"\"\"\n    return days\n"
+  },
+  "cases": [
+    {"id": "A", "query": "为什么面试评分不完整就停止执行？", "path": "interview/evaluation.py", "category": "chinese"},
+    {"id": "B", "query": "has_complete_assessments", "path": "interview/evaluation.py", "category": "code"},
+    {"id": "C", "query": "Evaluator 评分遗漏 Rubric", "path": "interview/evaluation.py", "category": "mixed"},
+    {"id": "D", "query": "getUserProfile", "path": "users/profile.py", "category": "code"},
+    {"id": "E", "query": "HTTPResponseCode", "path": "transport/http.py", "category": "code"},
+    {"id": "F", "query": "interview_incomplete_semantic_review", "path": "interview/errors.py", "category": "code"},
+    {"id": "G", "query": "用户提交回答后进行权限校验", "path": "users/profile.py", "category": "chinese"},
+    {"id": "H", "query": "学习计划课程进度", "path": "learning/plan.py", "category": "chinese"}
+  ]
+}

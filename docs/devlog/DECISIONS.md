@@ -252,3 +252,7 @@ S8收尾：真实最终评测/固定索引新进程重放、原业务只读Trace
 ## 2026-11-29 只修复已完成评分的漏项
 
 不拼接、不重试未知派发或任意异常。每答案Evaluator最多3次；全场Evaluator≤3×max_turns，Interviewer≤max_turns，Provider≤4×max_turns；时间上限不变。持久次数防恢复重置。Schema/JSON错误暂不扩展，避免含混分类。详见[报告](INTERVIEW-EVALUATOR-RETRY-20261129.md)。
+
+## 2026-11-30 中文BM25使用Jieba搜索模式
+
+仅中文连续片段使用私有Jieba搜索词典，HMM关闭；保留旧ASCII代码边界，不增加业务自定义词典。普通模式无法保留部分复合词的字典子词，整段Jieba无法保证代码词项兼容；静默退回单字会漂移索引语义，故缺依赖/初始化失败明确报错。接受中文词频现场重建的额外耗时，不扩缓存架构。dev改善与Fake Hybrid不当作独立真实模型质量，见[报告](BM25-JIEBA-20261130.md)。

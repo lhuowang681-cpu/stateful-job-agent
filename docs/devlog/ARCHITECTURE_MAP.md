@@ -221,3 +221,7 @@ S8收尾：真实最终评测/固定索引新进程重放、原业务只读Trace
 ## 2026-11-29 Evaluator完整性重试
 
 原answers→PendingAnswer→Evaluator门禁新增最多3次整份重生成；失败候选只留结构诊断，完整候选才进入原Interviewer→route。次数/反馈随原Checkpoint持久化，派发前inflight与租约fence不变。详见[报告](INTERVIEW-EVALUATOR-RETRY-20261129.md)。
+
+## 2026-11-30 BM25中文词项
+
+原CodeRAG/PublicKnowledge→BM25Index.add/search→共享tokenize_for_bm25：ASCII仍用旧正则，连续中文用私有惰性缓存Jieba搜索词典（HMM关闭）。原始源码Chunk和Dense缓存不变，BM25词频现场重建，无数据库迁移；RRF/Reranker及引用合同未改。缺依赖/初始化失败明确抛错。见[本轮报告](BM25-JIEBA-20261130.md)。

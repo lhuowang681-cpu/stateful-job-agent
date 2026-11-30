@@ -3,6 +3,8 @@ from __future__ import annotations
 import math
 import re
 from collections import Counter
+from functools import lru_cache
+from importlib import import_module
 from typing import Sequence
 
 from job_agent.knowledge.contracts import KnowledgeChunk, RetrievedChunk
@@ -10,13 +12,44 @@ from job_agent.knowledge.contracts import KnowledgeChunk, RetrievedChunk
 
 _ACRONYM_BOUNDARY = re.compile(r"([A-Z]+)([A-Z][a-z])")
 _CAMEL_BOUNDARY = re.compile(r"([a-z0-9])([A-Z])")
-_TOKEN_PATTERN = re.compile(r"[a-z0-9]+|[\u3400-\u4dbf\u4e00-\u9fff]")
+_TOKEN_PATTERN = re.compile(r"[a-z0-9]+|[\u3400-\u4dbf\u4e00-\u9fff]+")
+
+
+class BM25TokenizerError(RuntimeError):
+    """Chinese tokenization is unavailable; never silently change index semantics."""
+
+
+@lru_cache(maxsize=1)
+def _chinese_tokenizer():
+    try:
+        jieba = import_module("jieba")
+    except ImportError as exc:
+        raise BM25TokenizerError(
+            "BM25 Chinese tokenization requires jieba; install the project dependencies"
+        ) from exc
+    try:
+        # Private dictionary instance: global jieba.add_word/load_userdict cannot
+        # make indexing and querying depend on another caller's mutable dictionary.
+        tokenizer = jieba.Tokenizer()
+        tokenizer.initialize()
+    except Exception as exc:
+        # Wrap startup failures with a stable error instead of a single-char fallback.
+        raise BM25TokenizerError("BM25 jieba tokenizer initialization failed") from exc
+    return tokenizer
 
 
 def tokenize_for_bm25(text: str) -> list[str]:
+    """Keep ASCII/code rules; use dictionary search terms only for Chinese spans."""
     separated = _ACRONYM_BOUNDARY.sub(r"\1 \2", text)
     separated = _CAMEL_BOUNDARY.sub(r"\1 \2", separated)
-    return _TOKEN_PATTERN.findall(separated.casefold())
+    tokens: list[str] = []
+    for match in _TOKEN_PATTERN.finditer(separated.casefold()):
+        term = match.group()
+        if term.isascii():
+            tokens.append(term)
+        else:
+            tokens.extend(_chinese_tokenizer().lcut_for_search(term, HMM=False))
+    return tokens
 
 
 class BM25Index:
