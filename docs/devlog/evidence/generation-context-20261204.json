@@ -1,0 +1,232 @@
+{
+  "kind": "deterministic-fake-dataflow-not-semantic-quality",
+  "baseline_commit": "0218234",
+  "real_model_calls": 0,
+  "matching_fake_calls": 2,
+  "mapping": {
+    "schema_version": 2,
+    "atom_results": [
+      {
+        "atom_id": "atom_001_01",
+        "match_status": "unverified_lead",
+        "semantic_support": null,
+        "has_contradiction": false,
+        "links": [
+          {
+            "link_id": "l0",
+            "atom_id": "atom_001_01",
+            "source_span": {
+              "source_id": "fact-f-cf8637a655e56e3d7c51",
+              "content_hash": "d2fd8a6ff2dd3e63d8707ccdca57e91b316980e083736b540ee961389d7b578f",
+              "start_offset": 0,
+              "end_offset": 27,
+              "exact_quote": "我使用 Python 开发 Agent 工具调用原型。"
+            },
+            "claim": "我使用 Python 开发 Agent 工具调用原型。",
+            "support_status": "supported",
+            "level": "C1",
+            "confidence": 0.8,
+            "independence_group": "a33b49b8255c9be8c78f4f125e60eebda268f50893c5e5b26e49380ab55175a1",
+            "needs_confirmation": true,
+            "usage_policy": "source_only",
+            "conflict_kind": null
+          }
+        ],
+        "rationale": "Deterministic test judgment, not real semantic evidence."
+      },
+      {
+        "atom_id": "atom_001_02",
+        "match_status": "gap",
+        "semantic_support": null,
+        "has_contradiction": false,
+        "links": [],
+        "rationale": "Deterministic test judgment, not real semantic evidence."
+      },
+      {
+        "atom_id": "atom_001_03",
+        "match_status": "gap",
+        "semantic_support": null,
+        "has_contradiction": false,
+        "links": [],
+        "rationale": "Deterministic test judgment, not real semantic evidence."
+      }
+    ],
+    "warnings": []
+  },
+  "before_writer": {
+    "jd": "三年以上企业级 Agent 开发经验。",
+    "candidates": {
+      "projects.0.bullets.0": "我使用 Python 开发 Agent 工具调用原型。",
+      "projects.0.bullets.1": "实现 Agent 状态持久化。",
+      "projects.1.bullets.0": "使用 Python 开发其他领域接口三年。",
+      "projects.1.bullets.1": "未进行企业级生产部署。"
+    },
+    "candidate_contexts": {
+      "projects.0.bullets.0": {
+        "name": "个人 Agent",
+        "role": "开发",
+        "period": "2026"
+      },
+      "projects.0.bullets.1": {
+        "name": "个人 Agent",
+        "role": "开发",
+        "period": "2026"
+      },
+      "projects.1.bullets.0": {
+        "name": "其他项目",
+        "role": "开发",
+        "period": "2023"
+      },
+      "projects.1.bullets.1": {
+        "name": "其他项目",
+        "role": "开发",
+        "period": "2023"
+      }
+    },
+    "existing_summary": [],
+    "previous_drafts": []
+  },
+  "after_writer": {
+    "jd": "三年以上企业级 Agent 开发经验。",
+    "candidates": {
+      "projects.0.bullets.0": "我使用 Python 开发 Agent 工具调用原型。"
+    },
+    "candidate_contexts": {
+      "projects.0.bullets.0": {
+        "name": "个人 Agent",
+        "role": "开发",
+        "period": "2026"
+      }
+    },
+    "existing_summary": [],
+    "previous_drafts": [],
+    "generation_context": {
+      "policy_version": "generation-context-1",
+      "optimization_mode": "targeted",
+      "identity": {
+        "resume_id": "res-50a8bf038ab847e7b1f366f6c4e53456",
+        "version_id": "ver-9645e3569f0f4812a011b77535813ce4",
+        "version_hash": "68c2dc8d8dd9851cb8e4a8fc4b78ba1799b0424726f653635b7ee74a3cfaec77",
+        "jd_hash": "aa11dac63fd2c32dc5bd1bfd3fff36babd6709df3083db12175bac585970674e",
+        "match_id": "match-506e1e1f5f504d48be0ec8192a48280c",
+        "match_hash": "c2ae6a686fedbdb39f7740fa953f4c976bf736914d2696615d87a1250d6f8180"
+      },
+      "goal": "三年以上企业级 Agent 开发经验。",
+      "allowed_facts": [
+        {
+          "path": "projects.0.bullets.0",
+          "fact_id": "f-cf8637a655e56e3d7c51",
+          "text": "我使用 Python 开发 Agent 工具调用原型。",
+          "source": {
+            "source_id": "src-264ef77c9d7c45f2b686c4e11f342fc4",
+            "content_hash": "6d922d070a549cd78f0ea7813ce9bc7989a3d0a7cb26f32f83ffc846196b2150",
+            "start": 63,
+            "end": 90
+          },
+          "source_kind": "original_resume",
+          "atom_ids": [
+            "atom_001_01"
+          ],
+          "semantic_support": "supported",
+          "evidence_level": "C1",
+          "verification_pending": true,
+          "needs_confirmation": true,
+          "usage_policy": "self_attested_allowed",
+          "independent_truth": "not_verified"
+        }
+      ],
+      "gaps": [
+        {
+          "atom_id": "atom_001_02",
+          "text": "三年以上 Agent 开发经验",
+          "scope": "Agent 开发",
+          "status": "missing_source",
+          "hint": "可补充带原文来源的材料并保存新版后重新匹配，也可跳过；不代表没有该能力。"
+        },
+        {
+          "atom_id": "atom_001_03",
+          "text": "Agent 企业级应用经验",
+          "scope": "Agent 开发",
+          "status": "missing_source",
+          "hint": "可补充带原文来源的材料并保存新版后重新匹配，也可跳过；不代表没有该能力。"
+        }
+      ],
+      "restrictions": [],
+      "parents": [
+        {
+          "requirement_id": "req_001",
+          "text": "三年以上企业级 Agent 开发经验。",
+          "alternatives": [
+            [
+              "atom_001_01",
+              "atom_001_02",
+              "atom_001_03"
+            ]
+          ],
+          "semantic_status": "partial",
+          "supported_atom_ids": [
+            "atom_001_01"
+          ],
+          "missing_atom_ids": [
+            "atom_001_02",
+            "atom_001_03"
+          ],
+          "conflict_atom_ids": []
+        }
+      ],
+      "source_path": null,
+      "context_hash": "cec90b01788b3ecd83b57874b605338172af13b9ade25859e16716142952f478",
+      "usage_rule": "Allowed facts are an upper bound, not mandatory content. JD/gaps are never personal evidence. Preserve C1 scope; no independent-verification claim."
+    }
+  },
+  "general_rewrite": {
+    "candidate_clauses": [],
+    "drafts": [],
+    "entry_context": {
+      "generation_context": {
+        "allowed_facts": [
+          {
+            "atom_ids": [],
+            "evidence_level": "C1",
+            "fact_id": "f-cf8637a655e56e3d7c51",
+            "independent_truth": "not_verified",
+            "needs_confirmation": true,
+            "path": "projects.0.bullets.0",
+            "semantic_support": "not_assessed",
+            "source": {
+              "content_hash": "6d922d070a549cd78f0ea7813ce9bc7989a3d0a7cb26f32f83ffc846196b2150",
+              "end": 90,
+              "source_id": "src-264ef77c9d7c45f2b686c4e11f342fc4",
+              "start": 63
+            },
+            "source_kind": "original_resume",
+            "text": "我使用 Python 开发 Agent 工具调用原型。",
+            "usage_policy": "self_attested_allowed",
+            "verification_pending": true
+          }
+        ],
+        "context_hash": "a533d3426401616f85d5a949103c62a69547bd4547936c2ddfeac557e5dc383e",
+        "gaps": [],
+        "goal": "",
+        "identity": {
+          "jd_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "match_hash": "",
+          "match_id": "",
+          "resume_id": "res-50a8bf038ab847e7b1f366f6c4e53456",
+          "version_hash": "68c2dc8d8dd9851cb8e4a8fc4b78ba1799b0424726f653635b7ee74a3cfaec77",
+          "version_id": "ver-9645e3569f0f4812a011b77535813ce4"
+        },
+        "optimization_mode": "general",
+        "parents": [],
+        "policy_version": "generation-context-1",
+        "restrictions": [],
+        "source_path": "projects.0.bullets.0",
+        "usage_rule": "Allowed facts are an upper bound, not mandatory content. JD/gaps are never personal evidence. Preserve C1 scope; no independent-verification claim."
+      }
+    },
+    "jd": "",
+    "source": "我使用 Python 开发 Agent 工具调用原型。"
+  },
+  "stale_match_policy": "new head or different JD rejected; supplement via saved version then re-match",
+  "judgment_note": "Fake fixes atomic labels. Gate adds no calls and does not prove semantic correctness."
+}

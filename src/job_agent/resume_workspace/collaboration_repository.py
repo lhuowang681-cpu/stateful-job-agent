@@ -58,8 +58,12 @@ class CollaborationRepository:
                 if existing['request_hash']!=hashed:raise WorkspaceConflict('collaboration_request_key_conflict')
                 return existing['run_id'],False
             rid='collab-'+uuid4().hex
+            from job_agent.resume_workspace.generation_context import build_context
+            generation = build_context(self.workspace,db,owner,version,request.jd_text,
+                optimization_mode=request.optimization_mode,match_id=request.match_id,require_current=True)
             state=CollaborationState(run_id=rid,resume_id=resume_id,version_id=version.version_id,
                 version_hash=version.content_hash,jd_text=request.jd_text,mode=request.mode,
+                generation_context=generation.model_dump(mode='json'),
                 provider=str(getattr(engine.provider,'provider_name','unknown')) if request.mode=='llm' else 'local-rules',
                 model=str(getattr(engine.provider,'model','unknown')) if request.mode=='llm' else 'extractive-demo-v1',
                 created_at=datetime.now(UTC))
@@ -77,18 +81,29 @@ class CollaborationRepository:
         version=self.workspace._version(db,row['resume_id'],row['version_id'])
         self.workspace._validate_document(db,owner,version.document)
         req=json.loads(row['request_json'])
+        if 'optimization_mode' in req and state.generation_context is None:
+            raise InvalidProvenance('generation_context_changed')
         if (state.run_id!=rid or state.version_id!=version.version_id or state.version_hash!=version.content_hash
             or state.resume_id!=row['resume_id'] or state.jd_text!=req['jd_text'] or state.mode!=req['mode']):
             raise InvalidProvenance('collaboration_integrity_failed')
         for d in state.drafts:
-            if d.draft_hash!=draft_hash(d.draft) or (d.feedback is not None and
+            if d.draft_hash!=draft_hash(d.draft,state.generation_context) or (d.feedback is not None and
                 (d.feedback.draft_hash!=d.draft_hash or d.feedback.draft_revision!=d.revision)):
                 raise InvalidProvenance('collaboration_draft_integrity_failed')
+        if state.generation_context is not None:
+            from job_agent.resume_workspace.generation_context import validate_context
+            ctx = validate_context(self.workspace,db,owner,version,state.generation_context)
+            if ctx.optimization_mode != req.get('optimization_mode','legacy') or ctx.identity['jd_hash'] != digest(state.jd_text):
+                raise InvalidProvenance('generation_context_changed')
+            if req.get('match_id') and ctx.identity['match_id'] != req['match_id']:
+                raise InvalidProvenance('generation_context_changed')
         return row,state,version
 
     def claim(self,owner,rid):
         with self.workspace._connection(write=True) as db:
             row,state,version=self._load(db,owner,rid)
+            if state.generation_context and state.generation_context['optimization_mode']=='targeted' and self.workspace._resume(db,owner,state.resume_id)['head_version_id']!=row['expected_head']:
+                raise WorkspaceConflict('generation_version_stale')
             if row['execution_token'] and row['lease_until']>time():raise WorkspaceConflict('collaboration_in_progress')
             if state.model_inflight:raise WorkspaceConflict('collaboration_uncertain_model_call')
             if state.next_node=='end' or state.status=='failed':raise WorkspaceConflict('collaboration_not_resumable')
@@ -161,7 +176,7 @@ class CollaborationRepository:
             items=latest.feedback.items
             if (p is None or len(items)!=len(latest.draft.proposals) or len({i.proposal_id for i in items})!=len(items)
                 or {i.proposal_id for i in items}!={p.proposal_id for p in latest.draft.proposals}
-                or any(i.outcome!='accept' or i.issue_code!='none' for i in items) or hard_review(latest.draft,base)):
+                or any(i.outcome!='accept' or i.issue_code!='none' for i in items) or hard_review(latest.draft,base,state.generation_context)):
                 raise WorkspaceConflict('collaboration_not_approved')
             previous=db.execute('SELECT * FROM rw_collaboration_decisions WHERE run_id=? AND proposal_id=?',(rid,proposal_id)).fetchone()
             decision='accepted' if request.action=='accept' else 'rejected'

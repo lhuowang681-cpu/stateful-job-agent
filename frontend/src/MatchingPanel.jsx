@@ -84,8 +84,10 @@ export function MatchingPanel({api, run, busy, version, cap, hasUnsavedChanges, 
         <p className="small muted">绑定版本 {match.version_id.slice(0, 14)}… · 模型调用 {match.usage.provider_calls} 次 · {match.usage.latency_ms} ms · {match.provider} / {match.model}</p>
         {match.warnings.map((w, i) => <p className="small muted" key={i}>{w}</p>)}
         <details><summary>本次 JD 原文快照</summary><pre className="match-quote">{match.jd_text}</pre></details>
+        {!!match.parents?.length&&<details><summary>复合需求汇总（语义支持与C1可信等级分开）</summary>{match.parents.map(p=><p key={p.requirement_id}>{p.text} · {p.semantic_status} · 已支持原子项 {p.supported_atom_ids.length}，未完整支持 {p.missing_atom_ids.length}</p>)}</details>}
         {match.rows.map((row, i) => <article className="match-row" key={row.atom_id}>
           <div className="section-heading"><h3>{i + 1}. {row.text}</h3><span className={'match-badge ' + (row.has_contradiction ? 'review' : '')}>{matchLabel(row, match.mode)}</span></div>
+          {row.material_hint&&<p className="small muted">{row.material_hint}</p>}
           <p className="small muted">JD 引用：“{row.jd_quote}”</p><p className="small">{row.rationale}</p>
           {row.links.map((link, n) => <div className="match-evidence" key={n}><p>{link.quote}</p><span className="small muted">C1 自述 · {link.path} · {match.mode === 'local_check' ? '词面线索，含义待核对' : ({supported:'完整语义支持（仍需核对）',partial:'部分语义支持',contradictory:'存在冲突或范围限制',unsupported:'引用未支持该要求'})[link.support_status]}</span>
             <button className="text-button" disabled={busy} onClick={() => run(() => showQuote(link))}>查看来源原文 ↗</button></div>)}

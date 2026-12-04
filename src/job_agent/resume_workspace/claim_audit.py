@@ -98,6 +98,11 @@ def additional_hard_issues(original,proposed):
 
 def deterministic_hard_issues(original,proposed):
     issues=[]
+    tenure=r'[一二三四五六七八九十百两0-9]+(?:\.[0-9]+)?\s*(?:年|个月)'
+    if set(re.findall(tenure,proposed))-set(re.findall(tenure,original)):
+        issues.append('新增或改变中文/数字经验年限')
+    for term in ('企业级','第三方核实','独立验证','已验证事实','经核实'):
+        if term in proposed and term not in original:issues.append('新增场景或独立核实声明：'+term)
     if set(re.findall(r'\d+(?:\.\d+)?%?',proposed))-set(re.findall(r'\d+(?:\.\d+)?%?',original)):
         issues.append('新增或改变数字/年限')
     if entities(proposed)-entities(original):

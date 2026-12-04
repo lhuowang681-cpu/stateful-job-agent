@@ -86,7 +86,9 @@ class ParentRequirement(StrictModel):
     importance: EvidenceImportance
     hard_gate: bool = False
     source_span: SourceSpan
-    atom_ids: list[str] = Field(min_length=1, max_length=4)
+    atom_ids: list[str] = Field(min_length=1, max_length=8)
+    support_alternatives: list[list[str]] = Field(default_factory=list, max_length=8)
+    decomposition_reliable: bool = False
 
     @model_validator(mode="after")
     def validate_hard_gate(self) -> "ParentRequirement":
@@ -94,6 +96,11 @@ class ParentRequirement(StrictModel):
             raise ValueError("nice requirements cannot be hard gates")
         if len(self.atom_ids) != len(set(self.atom_ids)):
             raise ValueError("parent atom ids must be unique")
+        if self.support_alternatives:
+            if any(not b or len(b) != len(set(b)) for b in self.support_alternatives):
+                raise ValueError("invalid logical branch")
+            if {a for b in self.support_alternatives for a in b} != set(self.atom_ids):
+                raise ValueError("logical branches must cover exactly the parent atoms")
         return self
 
 
@@ -103,6 +110,12 @@ class RequirementAtom(StrictModel):
     text: str = Field(min_length=1)
     source_span: SourceSpan
     verification_signals: list[str] = Field(default_factory=list)
+    scope: str = ""
+
+
+class AtomicClauseCandidate(StrictModel):
+    text: str = Field(min_length=1, max_length=800)
+    scope: str = Field(min_length=1, max_length=400)
 
 
 class RequirementAnalysis(StrictModel):
@@ -145,11 +158,21 @@ class RequirementCandidate(StrictModel):
     hard_gate: bool = False
     exact_quote: str = Field(min_length=1)
     verification_signals: list[str] = Field(default_factory=list, max_length=4)
+    atoms: list[AtomicClauseCandidate] = Field(default_factory=list, max_length=8)
+    alternatives: list[list[int]] = Field(default_factory=list, max_length=8)
+    decomposition_reliable: bool = False
 
     @model_validator(mode="after")
     def validate_shape(self) -> "RequirementCandidate":
         if self.importance == "nice" and self.hard_gate:
             raise ValueError("nice requirements cannot be hard gates")
+        if self.decomposition_reliable:
+            if not self.atoms or not self.alternatives:
+                raise ValueError("reliable decomposition requires atoms and logical branches")
+            if any(not b or len(b) != len(set(b)) or any(type(i) is not int for i in b) for b in self.alternatives):
+                raise ValueError("invalid atomic logical branch")
+            if {i for b in self.alternatives for i in b} != set(range(len(self.atoms))):
+                raise ValueError("logical branches must cover exactly the atomic indices")
         return self
 
 
@@ -205,6 +228,14 @@ class EvidenceLink(StrictModel):
     confidence: float = Field(ge=0.0, le=1.0)
     independence_group: str = ""
     needs_confirmation: bool = False
+    usage_policy: Literal["source_only", "allowed", "blocked", "requires_confirmation"] = "source_only"
+    conflict_kind: Literal['material_conflict', 'requirement_unmet'] | None = None
+
+    @model_validator(mode='after')
+    def validate_conflict_kind(self):
+        if self.conflict_kind and self.support_status != 'contradictory':
+            raise ValueError('conflict kind requires contradictory evidence')
+        return self
 
 
 class AtomEvidenceResult(StrictModel):
@@ -249,6 +280,14 @@ class EvidenceLinkCandidate(StrictModel):
     level: EvidenceLevel
     confidence: float = Field(ge=0.0, le=1.0)
     needs_confirmation: bool = False
+    usage_policy: Literal["source_only", "allowed", "blocked", "requires_confirmation"] = "source_only"
+    conflict_kind: Literal['material_conflict', 'requirement_unmet'] | None = None
+
+    @model_validator(mode='after')
+    def validate_conflict_kind(self):
+        if self.conflict_kind and self.support_status != 'contradictory':
+            raise ValueError('conflict kind requires contradictory evidence')
+        return self
 
 
 class AtomEvidenceCandidate(StrictModel):

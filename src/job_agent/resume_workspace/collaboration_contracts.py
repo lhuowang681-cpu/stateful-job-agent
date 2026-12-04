@@ -19,7 +19,9 @@ class CollaborationRequest(StrictModel):
     request_key: str = Field(pattern=r'^[a-zA-Z0-9_-]{8,80}$')
     version_id: str = Field(min_length=1,max_length=64)
     expected_content_hash: str = Field(pattern=r'^[a-f0-9]{64}$')
-    jd_text: str = Field(min_length=1,max_length=12000)
+    jd_text: str = Field(default='',max_length=12000)
+    optimization_mode: Literal['legacy','general','targeted'] = 'legacy'
+    match_id: str | None = None
     mode: Literal['local_demo','llm'] = 'local_demo'
     allow_external_processing: bool = False
 
@@ -27,7 +29,6 @@ class CollaborationRequest(StrictModel):
     @classmethod
     def canonical(cls,v):
         v=normalize_text(v).strip()
-        if not v:raise ValueError('empty_jd')
         return v
 
 
@@ -93,6 +94,7 @@ class CollaborationState(StrictModel):
     version_id: str
     version_hash: str
     jd_text: str
+    generation_context: dict | None = None
     mode: Literal['local_demo','llm']
     provider: str
     model: str

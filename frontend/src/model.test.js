@@ -4,6 +4,11 @@ import { factFields, changedFields, extractionSummary, quoteParts } from './mode
 import { matchLabel } from './matching.js';
 import { collaborationStatus, canAcceptCollaboration, relevanceLabel } from './collaboration.js';
 const doc = {personal: {name: {text: '测试', source: {start: 0, end: 2}}}, skills: [{text: 'Python', source: {}}]};
+test('semantic material conflicts and unmet job conditions have distinct labels', () => {
+  assert.match(matchLabel({semantic_status:'conflict',has_contradiction:true},'llm'),/争议事实已隔离/);
+  assert.match(matchLabel({semantic_status:'unmet',has_contradiction:true},'llm'),/保留用户事实/);
+  assert.doesNotMatch(matchLabel({semantic_status:'unmet',has_contradiction:true},'local_check'),/岗位条件未满足/);
+});
 test('flatten factual leaves without treating structural labels as facts', () => {
   assert.deepEqual(Object.keys(factFields(doc)), ['personal.name', 'skills.0']);
 });

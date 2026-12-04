@@ -33,15 +33,17 @@ class RequirementAnalyzer:
         registry: SkillLookup,
         harness: LLMHarness,
         source_store: EvidenceSourceStore,
+        atomic: bool = False,
     ) -> None:
         self.registry = registry
         self.harness = harness
         self.source_store = source_store
+        self.atomic = atomic
         self.policy = NodePolicy(
             max_retries=0,
             max_schema_repairs=0,
             allow_rule_fallback=False,
-            max_output_tokens=2048,
+            max_output_tokens=6144 if atomic else 2048,
         )
 
     def analyze(
@@ -63,7 +65,7 @@ class RequirementAnalyzer:
             node_id="evidence_requirements_v2",
             skill_id=skill.skill_id,
             skill_version=skill.version,
-            prompt_version=PROMPT_VERSION,
+            prompt_version=PROMPT_VERSION+'-workbench-atomic-1' if self.atomic else PROMPT_VERSION,
         )
 
         def invoke(feedback: GuardFeedback | None) -> AgentResult[RequirementAnalysisCandidate]:
@@ -92,6 +94,19 @@ class RequirementAnalyzer:
                     "JD truly contains no candidate requirements."
                 ),
             }
+            if self.atomic:
+                context['instruction'] += (
+                    ' In this workbench request, decompose EACH compound requirement ONCE into independently '
+                    'judgeable atoms. Each atom has text and scope; repeat the complete subject/domain in text. '
+                    'Three years of enterprise Agent development becomes Agent development, at least three years '
+                    'OF Agent development, and enterprise application OF Agent development. Other-domain tenure '
+                    'cannot satisfy Agent tenure. Preserve negation, ownership, quantifiers and AND/OR logic. '
+                    'Return atoms (maximum 8) and alternatives: a bounded OR of AND branches of zero-based atom '
+                    'indices. A AND (B OR C) is [[0,1],[0,2]]. Cover every atom, no extra indices. '
+                    'Keep the original parent exact_quote. Set decomposition_reliable=true only if meaning '
+                    'and all conditions are preserved; otherwise leave atoms/alternatives empty and false. '
+                    'No recursive decomposition or later partial repair is performed.'
+                )
             if feedback:
                 context["guard_feedback"] = feedback
             result = self.harness.invoke_structured(
@@ -165,6 +180,8 @@ class RequirementAnalyzer:
                     exact_quote=item.exact_quote,
                 ),
             )
+            clauses = item.atoms if self.atomic and item.decomposition_reliable else []
+            ids = [f'{atom_id}_{i+1:02d}' for i in range(len(clauses))] if clauses else [atom_id]
             parents.append(
                 ParentRequirement(
                     requirement_id=requirement_id,
@@ -172,9 +189,16 @@ class RequirementAnalyzer:
                     importance=item.importance,
                     hard_gate=item.hard_gate,
                     source_span=span,
-                    atom_ids=[atom_id],
+                    atom_ids=ids,
+                    support_alternatives=[[ids[i] for i in b] for b in item.alternatives] if clauses else [],
+                    decomposition_reliable=bool(clauses),
                 )
             )
+            if clauses:
+                atoms.extend(RequirementAtom(atom_id=aid, parent_requirement_id=requirement_id,
+                    text=clause.text, scope=clause.scope, source_span=span,
+                    verification_signals=item.verification_signals) for aid, clause in zip(ids, clauses))
+                continue
             atoms.append(
                 RequirementAtom(
                     atom_id=atom_id,

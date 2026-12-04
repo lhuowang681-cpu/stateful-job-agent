@@ -7,6 +7,7 @@ const kinds = {review_request:'提交原句送审',review_feedback:'返回评审
 
 export function CollaborationPanel({api, run, busy, version, cap, hasUnsavedChanges, onVersionSaved}) {
   const [expanded,setExpanded]=useState(false), [jd,setJD]=useState(''), [mode,setMode]=useState('local_demo');
+  const [purpose,setPurpose]=useState('general');
   const [consent,setConsent]=useState(false), [reviewed,setReviewed]=useState(false), [history,setHistory]=useState([]);
   const [view,setView]=useState(null), [preview,setPreview]=useState(null), [error,setError]=useState('');
   const ref=useRef(null), resumeId=version.resume_id;
@@ -18,7 +19,7 @@ export function CollaborationPanel({api, run, busy, version, cap, hasUnsavedChan
   useEffect(()=>{setConsent(false);setReviewed(false);setPreview(null);},[version.version_id]);
   async function start(){
     const allow=consent;setConsent(false);setReviewed(false);setPreview(null);
-    const data={version_id:version.version_id,expected_content_hash:version.content_hash,jd_text:jd,mode};
+    const data={version_id:version.version_id,expected_content_hash:version.content_hash,jd_text:purpose==='general'?'':jd,optimization_mode:purpose,mode};
     const fingerprint=JSON.stringify(data);
     if(ref.current?.fingerprint!==fingerprint)ref.current={fingerprint,key:crypto.randomUUID()};
     const result=await api(`/resumes/${resumeId}/collaborations`,{method:'POST',body:{...data,request_key:ref.current.key,allow_external_processing:allow}});
@@ -33,17 +34,19 @@ export function CollaborationPanel({api, run, busy, version, cap, hasUnsavedChan
   }
   const last=view?.state.drafts.at(-1), applicable=canAcceptCollaboration(view,version,hasUnsavedChanges);
   return <section className="panel collaboration-panel">
-    <div className="section-heading"><div><p className="eyebrow">协作整理 · 保留事实</p><h2>从已有经历中，选出适合岗位的摘要</h2></div>
+    <div className="section-heading"><div><p className="eyebrow">协作整理 · 保留事实</p><h2>从已有经历中，整理受事实约束的摘要</h2></div>
       <button className="secondary" disabled={busy} onClick={()=>setExpanded(!expanded)}>{expanded?'收起协作摘要':'协作整理摘要 →'}</button></div>
     <p className="small muted">整理者选取完整原句，评审者可要求改选，最多修订两轮。来源对上、岗位相关、事实真实和用户接受是不同判断，由你决定是否加入摘要。</p>
     {expanded && <>
-      <div className="match-inputs"><div><div className="label-row"><label htmlFor="collab-jd">摘要面向的岗位要求</label><button className="text-button" disabled={busy} onClick={()=>{setJD('使用 Python 开发接口，具备 RAG 检索项目实践。');setConsent(false);}}>填入合成要求</button></div>
-        <textarea id="collab-jd" rows={5} maxLength={12000} value={jd} disabled={busy} onChange={e=>{setJD(e.target.value);setConsent(false);}}/></div>
+      <label>优化目标<select value={purpose} onChange={e=>{setPurpose(e.target.value);setConsent(false);setView(null);}}><option value="general">普通摘要整理 · 无需岗位</option><option value="targeted">岗位摘要 · 复用语义匹配</option></select></label>
+      <p className="small muted">普通模式仅整理已有完整原句。岗位模式要求当前版本与相同JD已完成在线语义匹配；缺口可跳过，不会补造经历。</p>
+      <div className="match-inputs">{purpose==='targeted'&&<div><div className="label-row"><label htmlFor="collab-jd">摘要面向的岗位要求</label><button className="text-button" disabled={busy} onClick={()=>{setJD('使用 Python 开发接口，具备 RAG 检索项目实践。');setConsent(false);}}>填入合成要求</button></div>
+        <textarea id="collab-jd" rows={5} maxLength={12000} value={jd} disabled={busy} onChange={e=>{setJD(e.target.value);setConsent(false);}}/></div>}
         <div><label htmlFor="collab-mode">协作方式</label><select id="collab-mode" value={mode} disabled={busy} onChange={e=>{setMode(e.target.value);setConsent(false);}}>
           <option value="local_demo">本地规则演示 · 无模型调用</option><option value="llm" disabled={!cap.llm}>在线双角色送审{!cap.llm?' · 尚未配置':''}</option></select>
           <p className="small muted">本地只比较已知岗位术语；在线由两个角色分别选择和评审。仅支持完整原句摘录，不自由润色，也不证明经历真实。</p>
           {mode==='llm' && <label className="check"><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)}/>同意将本次 JD、当前版本的项目/工作经历正文和已有摘要发送给已配置模型。请先检查正文中的私人信息。</label>}
-          <button className="primary" disabled={busy||!jd.trim()||hasUnsavedChanges||(mode==='llm'&&!consent)} onClick={()=>run(start)}>生成并送审摘要摘录</button>
+          <button className="primary" disabled={busy||(purpose==='targeted'&&!jd.trim())||hasUnsavedChanges||(mode==='llm'&&!consent)} onClick={()=>run(start)}>生成并送审摘要摘录</button>
           {hasUnsavedChanges && <p className="small error">请先保存字段修改。</p>}
           <p className="small muted">最多 3 次生成与 3 次评审，无工具权限，不自动重试模型。超时后先刷新历史；同一请求不会重新计费调用。</p>
         </div></div>

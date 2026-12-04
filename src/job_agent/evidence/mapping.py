@@ -74,6 +74,7 @@ class EvidenceMappingService:
 
         def invoke(feedback: GuardFeedback | None) -> AgentResult[EvidenceMappingCandidate]:
             context: dict[str, object] = {
+                'candidate_entry_contexts': getattr(self.source_store,'entry_contexts',{}),
                 "requirements": analysis.model_dump(mode="json"),
                 "candidate_sources": [item.model_dump(mode="json") for item in candidate_documents],
                 "eligible_evidence_source_ids": [
@@ -186,6 +187,8 @@ class EvidenceMappingService:
                         confidence=link.confidence,
                         independence_group=self.source_store.independence_group(span),
                         needs_confirmation=link.needs_confirmation or link.level == EvidenceLevel.C1,
+                        usage_policy=link.usage_policy,
+                        conflict_kind=link.conflict_kind,
                     )
                 )
             results.append(

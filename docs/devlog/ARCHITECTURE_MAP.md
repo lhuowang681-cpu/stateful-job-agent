@@ -1,5 +1,9 @@
 # 当前真实架构与调用链
 
+## 2026-12-04 工作台证据约束生成
+
+MatchingPanel→WorkbenchMatcher(单次LLM原子拆解/逐项Judge)→原Evidence引用/等级门→aggregate_parents(AND/OR语义状态)→generation_context.build_context(来源/业务过滤)→原摘要或局部改写Writer/独立Reviewer→硬门/用户审批→候选hash+上下文hash/来源/版本重验→追加C1版本。普通入口跳过需求与新匹配，但应用已知争议禁令。旧EvidenceProjectionService及独立实验默认路径不变。见[流程与验证](GENERATION-CONTEXT-20261204.md)。
+
 ## 2026-10-23 第三轮增量
 
 显式project/snapshot→CodeRAG直接命中优先/关系补余→EvidencePack状态/理由→限定源码题与安全ProjectEvidenceBoundary→LLM逐项评价→原R1完整ID/原句/分区门禁→窄无依据断言降级→观察绑定已回答Question→同来源新ID空历史再练。保留默认词面与显式本地模型，不新增DB/Agent。题目scope充分仅表示引用几何，语义与运行/个人事实未核；Trace沿用原schema绑定状态/hash。F1评分独立保留旧单引用gold，F2锁和一次预约保留。

@@ -4,12 +4,13 @@ export function RewritePanel({api,run,busy,version,cap,hasUnsavedChanges,onVersi
   const paths=[];
   for (const section of ['projects','experience']) version.document[section].forEach((entry,i)=>entry.bullets.forEach((fact,j)=>paths.push({path:`${section}.${i}.bullets.${j}`,text:fact.text})));
   const [path,setPath]=useState(''),[jd,setJD]=useState(''),[mode,setMode]=useState('local_demo');
+  const [purpose,setPurpose]=useState('general');
   const [consent,setConsent]=useState(false),[reviewed,setReviewed]=useState(false),[result,setResult]=useState(null),[history,setHistory]=useState([]),[error,setError]=useState('');
   const request=useRef(null);
   useEffect(()=>{let active=true;api(`/resumes/${version.resume_id}/rewrites`).then(rows=>{if(active){setHistory(rows);setError('');}}).catch(e=>{if(active)setError(e.message);});return()=>{active=false;};},[version.resume_id,version.version_id]);
   const final=result?.drafts?.at(-1);
   async function generate() {
-    const body={version_id:version.version_id,expected_content_hash:version.content_hash,source_path:path||paths[0]?.path,jd_text:jd,mode};
+    const body={version_id:version.version_id,expected_content_hash:version.content_hash,source_path:path||paths[0]?.path,jd_text:purpose==='general'?'':jd,optimization_mode:purpose,mode};
     const fingerprint=JSON.stringify(body);
     if(request.current?.fingerprint!==fingerprint)request.current={fingerprint,key:crypto.randomUUID()};
     const allowed=consent;setConsent(false);setReviewed(false);
@@ -26,11 +27,12 @@ export function RewritePanel({api,run,busy,version,cap,hasUnsavedChanges,onVersi
     <p className="small muted">选择一条项目或实习描述，保留原文与新表述的关联。来源核验和模型建议都不等于第三方事实证明。</p>
     <label>需要优化的经历<select aria-label="需要优化的经历" value={path||paths[0]?.path||''} onChange={e=>{setPath(e.target.value);setResult(null);setReviewed(false);}}>{paths.map(item=><option key={item.path} value={item.path}>{item.text.slice(0,70)}</option>)}</select></label>
     {!paths.length&&<p className="muted">先添加项目或实习描述，再进行局部优化。</p>}
-    <label>本次目标岗位<textarea aria-label="改写目标岗位" rows={3} maxLength={12000} value={jd} onChange={e=>{setJD(e.target.value);setConsent(false);}} placeholder="填写岗位重点，例如 Python、FastAPI 接口开发。"/></label>
+    <label>优化目标<select value={purpose} onChange={e=>{setPurpose(e.target.value);setConsent(false);setResult(null);}}><option value="general">普通简历优化 · 无需岗位</option><option value="targeted">针对岗位 · 复用语义匹配</option></select></label>
+    {purpose==='targeted'&&<><label>本次目标岗位<textarea aria-label="改写目标岗位" rows={3} maxLength={12000} value={jd} onChange={e=>{setJD(e.target.value);setConsent(false);}} placeholder="与岗位匹配页使用相同的 JD 原文。"/></label><p className="small muted">请先在岗位匹配页对当前版本完成在线语义分析；本地关键词预检查不能代替。原子级部分支持不用于新增匹配事实；不相关原文仍保留，可切换普通优化。</p></>}
     <label>优化方式<select value={mode} onChange={e=>{setMode(e.target.value);setConsent(false);}}><option value="local_demo">本地受限措辞转换</option><option value="llm" disabled={!cap.llm}>在线 Writer / Reviewer</option></select></label>
     <p className="small muted">本地仅做少量可解释的措辞转换，不模拟模型质量；在线最多三稿、六次调用，退回仍不支持时停止。</p>
     {mode==='llm'&&<label className="check"><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)}/>同意发送所选经历、所属项目上下文和本次岗位要求给配置的模型。</label>}
-    <button className="secondary" disabled={busy||!paths.length||!jd.trim()||hasUnsavedChanges||(mode==='llm'&&!consent)} onClick={()=>run(generate)}>生成局部修改并送审</button>
+    <button className="secondary" disabled={busy||!paths.length||(purpose==='targeted'&&!jd.trim())||hasUnsavedChanges||(mode==='llm'&&!consent)} onClick={()=>run(generate)}>生成局部修改并送审</button>
     {error&&<p role="alert" className="error">{error}</p>}
     {!!history.length&&<details><summary>局部修改历史 · {history.length}</summary>{history.map(row=><button className="text-button" key={row.run_id} disabled={busy} onClick={()=>{setResult(row);setReviewed(false);}}>{row.mode==='local_demo'?'本地':'在线'} · {row.status} · {row.run_id.slice(-8)}</button>)}</details>}
     {result&&<div className="notice"><strong>处理状态：{result.status}</strong><p className="small">原始证据：C1 用户自述 · 独立核实：未完成 · 已用模型调用：{result.usage.provider_calls} / 6</p>

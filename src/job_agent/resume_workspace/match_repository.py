@@ -36,10 +36,11 @@ CREATE TABLE IF NOT EXISTS rw_match_decisions (
 
 
 class MatchRepository:
-    def __init__(self, workspace: SqliteResumeRepository):
+    def __init__(self, workspace: SqliteResumeRepository, *, initialize_schema=True):
         self.workspace = workspace
-        with workspace._connection() as db:
-            db.executescript(DDL)
+        if initialize_schema:
+            with workspace._connection() as db:
+                db.executescript(DDL)
 
     def begin(self, owner: str, resume_id: str, request: AnalyzeRequest):
         encoded = request.model_dump_json(exclude={'request_key','allow_external_processing'})
@@ -114,6 +115,7 @@ class MatchRepository:
         return row, payload, version
 
     def _view(self, db, owner, match_id):
+        from job_agent.evidence.aggregation import aggregate_parents
         row,payload,version = self._load(db,owner,match_id)
         head = self.workspace._resume(db,owner,row['resume_id'])['head_version_id']
         decisions = {r['proposal_id']:r for r in db.execute('SELECT * FROM rw_match_decisions WHERE match_id=?',(match_id,))}
@@ -123,7 +125,7 @@ class MatchRepository:
         return MatchView(match_id=match_id,resume_id=row['resume_id'],version_id=version.version_id,version_hash=version.content_hash,
                          title=payload.title,jd_text=payload.jd_text,mode=payload.mode,provider=payload.bundle.manifest.provider,model=payload.bundle.manifest.model,
                          usage=payload.usage,created_at=payload.created_at,expected_head_version_id=row['expected_head'],can_apply=head==row['expected_head'],
-                         rows=row_views(payload,version),proposals=proposals,warnings=[
+                         rows=row_views(payload,version),proposals=proposals,parents=aggregate_parents(payload.bundle.requirements,payload.bundle.mapping) if payload.mode=='llm' else [],warnings=[
                             '本分析绑定所选版本和 JD 快照，不随之后的编辑自动更新。',
                             '简历和人工补充均为 C1 自述；缺少材料不等于没有能力，确认不会升级证据。',
                             '本地仅按条目和术语预检查，未作语义核验。' if payload.mode=='local_check' else '模型语义结论需要核对原文，来源校验不证明经历真实。',

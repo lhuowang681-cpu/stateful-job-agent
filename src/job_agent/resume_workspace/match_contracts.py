@@ -65,6 +65,7 @@ class MatchLinkView(StrictModel):
     fact: ResumeFact
     level: Literal["C1"] = "C1"
     support_status: Literal["supported", "partial", "unsupported", "contradictory"]
+    conflict_kind: str | None = None
 
 
 class MatchRowView(StrictModel):
@@ -78,6 +79,8 @@ class MatchRowView(StrictModel):
     has_contradiction: bool
     rationale: str
     links: list[MatchLinkView]
+    semantic_status: str = 'not_assessed'
+    material_hint: str = ''
 
 
 class ProposalView(OrderProposal):
@@ -102,6 +105,7 @@ class MatchView(StrictModel):
     rows: list[MatchRowView]
     proposals: list[ProposalView]
     warnings: list[str]
+    parents: list[dict] = Field(default_factory=list)
 
 
 class MatchSummary(StrictModel):
